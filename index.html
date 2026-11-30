@@ -17,7 +17,7 @@
 <body>
 <script>
 /* Trial: always show the newest version. GitHub lets phones keep a page for 10 minutes, so check for a newer one and refresh. */
-(function(){var V="20261118180739";window.NL_TRIAL_VER=V;
+(function(){var V="20261130220822";window.NL_TRIAL_VER=V;
   function check(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
     if(!t||t===V)return;var k="nl.updatedTo";try{if(sessionStorage.getItem(k)===t)return;sessionStorage.setItem(k,t);sessionStorage.setItem("nl.splash","1")}catch(e){}
     fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}
@@ -510,6 +510,10 @@ pre.wa{white-space:pre-wrap;background:var(--surface);border-radius:14px;padding
 #splash .sp-logo{opacity:0;transition:opacity .4s ease}
 #splash.play .sp-logo,#splash.still .sp-logo{opacity:1}
 #splash.still .sp-logo{animation:spZoom 3s ease-out forwards}
+/* Low Power Mode blocks films from starting by themselves, so the same opening plays as a moving picture instead */
+#splash .sp-anim{width:min(100vw,712.5px);aspect-ratio:10/9;height:auto;max-width:none;display:block;flex:none;margin:-6vh 0 -4vh;opacity:0;transition:opacity .35s ease;pointer-events:none;-webkit-mask-image:radial-gradient(80% 50% at 50% 48%,#000 72%,transparent 100%);mask-image:radial-gradient(80% 50% at 50% 48%,#000 72%,transparent 100%)}
+#splash.anim .sp-anim{opacity:1}#splash.anim .sp-logo{display:none}
+#splash.anim .sp-text{animation:spIn .5s .35s ease forwards}#splash.anim .sp-skip{animation:spIn .4s .8s ease forwards}
 #splash .sp-text{max-width:330px;text-align:center;opacity:0;transform:translateY(10px)}
 #splash.play .sp-text,#splash.still .sp-text{animation:spIn .5s .35s ease forwards}
 #splash .sp-q{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:25px;line-height:1.28;text-wrap:balance}
@@ -800,7 +804,13 @@ pre.wa{white-space:pre-wrap;background:var(--surface);border-radius:14px;padding
   var C=[["op/v7-2160-hevc.mp4",'video/mp4; codecs="hvc1.1.6.L153.B0"',16e6],["op/v7-2160-av1.mp4",'video/mp4; codecs="av01.0.12M.08"',19e6],["op/v7-2160-h264.mp4",'video/mp4; codecs="avc1.640033"',17e6]];
   var LOW="op/v7-1080-h264.mp4";
   var state="wait",chosen=null;
-  function startStill(){if(state!=="wait")return;state="still";v.poster=POSTER;s.classList.add("still");setTimeout(hide,2200)}
+  var ANIM="op/v7-anim.webp";
+  function startStill(){if(state!=="wait")return;state="still";
+    // Same opening as a moving picture (plays even in Low Power Mode). If even that can't load quickly, show the still.
+    var im=new Image(),ok=false;im.className="sp-anim";im.alt="";im.decoding="async";
+    im.onload=function(){if(done)return;ok=true;s.insertBefore(im,v);requestAnimationFrame(function(){s.classList.add("anim")});setTimeout(hide,2700)};
+    setTimeout(function(){if(ok||done)return;im.onload=null;v.poster=POSTER;s.classList.add("still");setTimeout(hide,2200)},1500);
+    im.src=ANIM}
   function startFilm(src){if(state!=="wait")return;
     v.addEventListener("playing",function(){if(state!=="wait")return;state="play";s.classList.add("play");setTimeout(hide,2450)},{once:true});
     v.addEventListener("error",function(){startStill()},{once:true});
