@@ -17,7 +17,7 @@
 <body>
 <script>
 /* Trial: always show the newest version. GitHub lets phones keep a page for 10 minutes, so check for a newer one and refresh. */
-(function(){var V="20261130222903";window.NL_TRIAL_VER=V;
+(function(){var V="20261130224046";window.NL_TRIAL_VER=V;
   function check(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
     if(!t||t===V)return;var k="nl.updatedTo";try{if(sessionStorage.getItem(k)===t)return;sessionStorage.setItem(k,t);sessionStorage.setItem("nl.splash","1")}catch(e){}
     fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}
@@ -389,7 +389,57 @@ input.af-new,textarea.af-new{box-shadow:0 0 0 2px #E7C27D;background-color:rgba(
 .mg-chip{flex:none;height:24px;padding:0 9px;border-radius:999px;background:var(--soft,#EFEAE0);color:var(--muted);font-weight:700;font-size:12px;display:inline-flex;align-items:center}
 .mg-chip.live{background:#DDF3E6;color:#1F6B45}.mg-chip.warn{background:#FFF1D6;color:#8A5200}
 .mg-top{display:flex;justify-content:space-between;align-items:center}.mg-new{display:flex;align-items:center;gap:4px;background:none;border:0;color:var(--accent);font:600 17px var(--body,inherit);cursor:pointer;padding:8px 0}
-.mg-new svg{width:20px;height:20px;flex:none}
+.mg-new{width:38px;height:38px;border-radius:50%;background:var(--accent)!important;color:var(--bg)!important;display:grid!important;place-items:center;padding:0!important}
+.mg-new svg{width:20px;height:20px;flex:none;stroke:currentColor}
+.mg-r{gap:12px!important;padding:10px 12px!important}
+.mg-lead{width:44px;height:48px;flex:none;border-radius:11px;background:var(--soft,rgba(127,127,127,.12));display:grid;place-items:center;color:var(--accent)}
+.mg-lead svg{width:20px;height:20px}
+.mg-date{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;color:var(--ink)}
+.mg-date small{font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--accent)}.mg-date b{font-size:19px;font-weight:800;margin-top:3px}
+.mg-open{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;background:none;border:0;padding:4px 0;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.mg-open b{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg-open span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.mg-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px;background:#8A94A3}.mg-dot.live{background:#2FA866}.mg-dot.end{background:#E0A100}
+.mg-q{flex:none;height:32px;padding:0 13px;border-radius:999px;border:1.5px solid var(--accent);background:none;color:var(--accent);font:700 13.5px var(--body,inherit);cursor:pointer}
+.mg-q.soft{border-color:var(--line);color:var(--ink)}
+html.mgr:not(.locked) .toast{top:calc(env(safe-area-inset-top,0px) + 64px);bottom:auto}
+#toast .undo{color:inherit}
+/* Edit form grouped like iPhone Settings */
+.sheet:has(.ef-grouped){padding-top:0}
+.ef-head{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:54px;margin:0 -22px 4px;padding:0 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+.ef-head b{font-size:17px;font-weight:700;text-transform:none}
+.ef-x,.ef-save{background:none;border:0;padding:10px 0;font:600 17px var(--body,inherit);color:var(--accent);cursor:pointer}.ef-x{justify-self:start}.ef-save{justify-self:end;font-weight:800}
+.ef-save:disabled,.ef-bottom:disabled{opacity:.5}
+.ef-hint{margin:10px 2px 0}
+.ef-grouped{display:flex;flex-direction:column;gap:0;padding-bottom:10px}
+.ef-grouped .af-start{margin-top:12px}
+.eg-l{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:18px 6px 7px}
+.eg-card{border-radius:14px;background:var(--surface);border:1px solid var(--line);overflow:hidden;min-width:0}
+.eg-card+.eg-card{margin-top:14px}
+.ef-grouped>.eg-card:not(:first-child){margin-top:0}
+.eg-l+.eg-card{margin-top:0}
+.ef-grouped input.eg-in,.ef-grouped textarea.eg-in{display:block;width:100%!important;box-sizing:border-box;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:13px 14px!important;font:500 16.5px/1.45 var(--body,inherit)!important;color:var(--ink);min-width:0}
+.ef-grouped textarea.eg-area{min-height:110px;resize:vertical}
+.eg-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:6px 14px;box-sizing:border-box;font-size:16.5px;font-weight:500;color:var(--ink);cursor:pointer;min-width:0}
+.eg-row+.eg-row{border-top:1px solid var(--line)}
+.eg-row>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.eg-row small{font-size:13px;color:var(--muted);font-weight:500}
+.eg-row input[type=date],.eg-row input[type=time],.eg-row select{flex:none;width:auto!important;min-width:0!important;max-width:58%;border:0!important;background:var(--soft,rgba(127,127,127,.12))!important;border-radius:9px!important;padding:7px 10px!important;font:600 15.5px var(--body,inherit)!important;color:var(--accent)!important;text-align:right;-webkit-appearance:none;appearance:none;box-shadow:none!important;height:auto!important}
+.eg-row input[type=date]::-webkit-date-and-time-value,.eg-row input[type=time]::-webkit-date-and-time-value{text-align:right}
+input.tg{-webkit-appearance:none;appearance:none;flex:none;width:51px!important;height:31px!important;border-radius:999px;background:#788293!important;position:relative;cursor:pointer;transition:background .2s;margin:0;border:0!important;padding:0!important;box-shadow:none!important}
+input.tg::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+input.tg:checked{background:#34C759!important}input.tg:checked::after{transform:translateX(20px)}
+.eg-files{padding:8px 14px}.eg-files .ef-files:empty{display:none}
+.eg-add{display:flex;align-items:center;gap:8px;min-height:40px;color:var(--accent);font-weight:700;font-size:16px;cursor:pointer}.eg-add svg{width:20px;height:20px}.eg-add input{display:none}
+.eg-foot{margin:7px 6px 0}
+.eg-danger{margin-top:22px!important}.eg-danger button{width:100%;min-height:50px;border:0;background:none;color:#E5484D;font:700 16.5px var(--body,inherit);cursor:pointer}
+.ef-bottom{margin-top:18px;width:100%;justify-content:center;text-align:center;display:flex;align-items:center}
+.cfm-bg{position:fixed;inset:0;z-index:600;background:rgba(3,10,20,.55);display:flex;align-items:flex-end;justify-content:center;padding:10px 10px calc(14px + env(safe-area-inset-bottom,0px));opacity:0;transition:opacity .2s}
+.cfm-bg.in{opacity:1}.cfm{width:100%;max-width:440px;display:flex;flex-direction:column;gap:8px;transform:translateY(20px);transition:transform .2s}.cfm-bg.in .cfm{transform:none}
+.cfm-g{border-radius:16px;background:var(--surface);overflow:hidden;text-align:center}
+.cfm-t{padding:16px 18px;display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line)}.cfm-t b{font-size:15px;color:var(--ink)}.cfm-t span{font-size:13.5px;color:var(--muted);line-height:1.4}
+.cfm button{width:100%;height:56px;border:0;background:none;font:600 18px var(--body,inherit);cursor:pointer}
+.cfm .cfm-del{color:#E5484D;font-weight:700}.cfm .cfm-hide{color:var(--accent);border-top:1px solid var(--line)}
+.cfm .cfm-no{border-radius:16px;background:var(--surface);color:var(--ink);font-weight:700}
 .mg-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 6px;padding:0 16px}.mg-chips::-webkit-scrollbar{display:none}
 .mg-chips button{flex:none;height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--body,inherit);cursor:pointer}
 .mg-chips button small{color:var(--muted);font-weight:600;margin-left:2px}.mg-chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.mg-chips button.on small{color:inherit;opacity:.7}
@@ -2176,31 +2226,49 @@ function mgItems(){const t=tkey(),out=[];
     else if(c==="rhythm"){title=x.title;sub=(x.freq==="first"?"First ":"Every ")+(DAYL[x.dow]||"")+(x.time?" · "+x.time:"")}
     else if(c==="posts"){title=x.title||String(x.text||"").slice(0,60);sub=x.createdAt?dshort(new Date(x.createdAt).toISOString().slice(0,10)):""}
     else if(c==="celebrations"){title=(x.name||"")+(x.kind?" · "+x.kind:"");sub=dshort(x.date);ended=!!x.date&&x.date<t}
-    out.push({c,id:x.id,title:title||"Untitled",sub,ended,hidden:!!x.hidden,sortk,text:(title+" "+sub+" "+(x.body||x.desc||x.text||"")+" "+MG_T[c]).toLowerCase()})}));
+    const dk=["events","notes","celebrations"].includes(c)?x.date:"";
+    out.push({c,id:x.id,title:title||"Untitled",sub,ended,hidden:!!x.hidden,sortk,dk,text:(title+" "+sub+" "+(x.body||x.desc||x.text||"")+" "+MG_T[c]).toLowerCase()})}));
   return out}
 function mgEntry(){const it=mgItems(),live=it.filter(x=>!x.hidden&&!x.ended).length,tidy=it.filter(x=>x.ended&&!x.hidden).length,hid=it.filter(x=>x.hidden).length;
   return `<a class="mg-entry" href="#manage"><span class="mg-ic">${ic("edit",2)}</span><span class="t"><b>Manage the app</b><small>Change, hide or delete anything members see</small></span><svg class="mg-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P.chev}</svg>
    <span class="mg-stats"><span><i class="dot" style="background:#2FA866"></i>${live} live</span>${tidy?`<span><i class="dot" style="background:#E0A100"></i>${tidy} to tidy</span>`:""}${hid?`<span><i class="dot" style="background:#8A94A3"></i>${hid} hidden</span>`:""}</span></a>`}
 function mgTidy(){return mgItems().filter(x=>x.ended&&!x.hidden).length}
-function mgRow(x){const chip=x.hidden?`<span class="mg-chip">Hidden</span>`:x.ended?`<span class="mg-chip">Ended</span>`:`<span class="mg-chip live">Live</span>`;
+const MG_IC={events:"events",announcements:"news",notes:"notes",opps:"opp",rhythm:"cal",posts:"news",celebrations:"cake"};
+function mgRow(x){const lead=x.dk?(()=>{const d=pd(x.dk);return `<span class="mg-lead mg-date"><small>${MON[d.getMonth()].slice(0,3).toUpperCase()}</small><b>${d.getDate()}</b></span>`})():`<span class="mg-lead">${ic(MG_IC[x.c]||"notes",2)}</span>`;
+  const st=x.hidden?["Hidden","hid"]:x.ended?["Ended","end"]:["Live","live"];
+  const quick=x.hidden?`<button class="mg-q" data-act="mghide" data-c="${x.c}" data-id="${esc(x.id)}">Show</button>`:x.ended?`<button class="mg-q soft" data-act="mghide" data-c="${x.c}" data-id="${esc(x.id)}">Tidy</button>`:"";
   return `<div class="sw mg-sw" data-text="${esc(x.text)}"><div class="sw-acts"><button class="sw-hide" data-act="mghide" data-c="${x.c}" data-id="${esc(x.id)}" tabindex="-1">${x.hidden?"Show":"Hide"}</button><button class="sw-del" data-act="mgdel" data-c="${x.c}" data-id="${esc(x.id)}" tabindex="-1">Delete</button></div>
-   <button class="ios-r mg-r" data-act="mgedit" data-c="${x.c}" data-id="${esc(x.id)}"><span class="ios-t"><b>${esc(x.title)}</b><span>${esc(MG_T[x.c])}${x.sub?" · "+esc(x.sub):""}</span></span>${chip}</button></div>`}
+   <div class="ios-r mg-r">${lead}<button class="mg-open" data-act="mgedit" data-c="${x.c}" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><span><i class="mg-dot ${st[1]}"></i>${st[0]} · ${esc(MG_T[x.c])}${x.sub?" · "+esc(x.sub):""}</span></button>${quick}</div></div>`}
 V.manage=()=>{
   if(!S.admin)return `<a class="backlink" href="#more">${ic("chev",2)}More</a><p class="empty">Only leaders can manage the app.</p>`;
   const f=S.mgF||"all";
   const chips=`<div class="mg-chips" role="tablist">${MG_F.map(([k,l])=>{const n=k==="all"||k==="wording"?0:((S.colAll&&S.colAll[k])||[]).length;return `<button role="tab" aria-selected="${f===k}" class="${f===k?"on":""}" data-act="mgf" data-k="${k}">${l}${n?` <small>${n}</small>`:""}</button>`}).join("")}</div>`;
-  const head=`<div class="mg-top"><a class="backlink" href="#more">${ic("chev",2)}More</a>${f!=="wording"?`<button class="mg-new" data-act="mgnew">${ic("plus",2)}New</button>`:""}</div><div class="ph"><h1>Manage</h1></div>`;
+  const head=`<div class="mg-top"><a class="backlink" href="#more">${ic("chev",2)}More</a>${f!=="wording"?`<button class="mg-new" data-act="mgnew" aria-label="Add something new">${ic("plus",2.4)}</button>`:""}</div><div class="ph"><h1>Manage</h1></div>`;
   if(f==="wording"){const w=wordingDoc();
     return head+chips+`<p class="hint" style="margin:4px 2px 14px">The fixed words at the top of each page. Change them here and everyone sees it straight away.</p>
     <div class="mg-words">${WORDING.map(([k,l,d])=>`<label class="f" for="mw-${k}">${l} page<textarea id="mw-${k}" class="mw" data-k="${k}" rows="3">${esc(typeof w[k]==="string"&&w[k].trim()?w[k]:d)}</textarea></label>`).join("")}</div>
     <div class="row" style="margin-top:14px;gap:10px"><button class="btn" data-act="mwsave">Save wording</button><button class="btn quiet" data-act="mwreset">Put back the original words</button></div>`}
   let items=mgItems();if(f!=="all")items=items.filter(x=>x.c===f);{const q=String(S.mgQ||"").trim().toLowerCase();if(q)items=items.filter(x=>x.text.includes(q))}
-  const live=items.filter(x=>!x.hidden&&!x.ended).sort((a,b)=>(a.sortk||"9").localeCompare(b.sortk||"9")),done=items.filter(x=>x.hidden||x.ended).sort((a,b)=>(b.sortk||"").localeCompare(a.sortk||""));
+  const live=items.filter(x=>!x.hidden&&!x.ended).sort((a,b)=>(a.sortk||"9").localeCompare(b.sortk||"9")),ended=items.filter(x=>x.ended&&!x.hidden).sort((a,b)=>(b.sortk||"").localeCompare(a.sortk||"")),hid=items.filter(x=>x.hidden).sort((a,b)=>(b.sortk||"").localeCompare(a.sortk||""));
   return head+`<label class="ios-search" for="mg-q">${ic("search",2)}<input id="mg-q" type="search" placeholder="Search everything" autocomplete="off" value="${esc(S.mgQ||"")}"></label>`+chips+
    (live.length?`<h2 class="ios-h">Showing in the app</h2><div class="ios-g">${live.map(mgRow).join("")}</div>`:"")+
-   (done.length?`<h2 class="ios-h">Finished or hidden${done.filter(x=>x.ended&&!x.hidden).length?" · "+done.filter(x=>x.ended&&!x.hidden).length+" to tidy":""}</h2><div class="ios-g">${done.map(mgRow).join("")}</div>`:"")+
+   (ended.length?`<h2 class="ios-h">Ended · ready to tidy</h2><div class="ios-g">${ended.map(mgRow).join("")}</div>`:"")+
+   (hid.length?`<h2 class="ios-h">Hidden from members</h2><div class="ios-g">${hid.map(mgRow).join("")}</div>`:"")+
    (!items.length?`<p class="empty">Nothing here yet.</p>`:"")+`<p class="empty" id="mg-none" hidden>Nothing matches that search.</p>
-   <p class="hint" style="text-align:center;margin-top:16px">Swipe left to hide or delete · tap to change</p>`};
+   <p class="hint" style="text-align:center;margin-top:16px">Tap to change · swipe left to hide or delete</p>`};
+function askDelete(c,id,name,after){const o=document.createElement("div");o.className="cfm-bg";
+  const canHide=MG_COLS.includes(c);
+  o.innerHTML=`<div class="cfm" role="alertdialog" aria-modal="true" aria-label="Delete"><div class="cfm-g"><div class="cfm-t"><b>Delete “${esc(String(name).slice(0,60))}”?</b><span>It's removed for everyone.${canHide?" If you might need it again, hide it instead.":""}</span></div>
+   <button class="cfm-del">Delete</button>${canHide?`<button class="cfm-hide">Hide instead</button>`:""}</div><button class="cfm-no">Cancel</button></div>`;
+  document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add("in"));
+  const shut=()=>{o.classList.remove("in");setTimeout(()=>o.remove(),200)};
+  o.addEventListener("click",async e=>{if(e.target===o||e.target.closest(".cfm-no")){shut();return}
+    if(e.target.closest(".cfm-hide")){shut();const body=mgDoc(c,id);if(body){body.hidden=true;body.updatedAt=Date.now();await setDoc(c+"/"+id,body)}if(after)after();undoToast("Hidden. Members won't see it.",async()=>{const b=mgDoc(c,id);if(b){b.hidden=false;await setDoc(c+"/"+id,b)}});return}
+    if(e.target.closest(".cfm-del")){shut();const body=mgDoc(c,id)||(()=>{const x=(S.col[c]||[]).find(y=>y.id===id);if(!x)return null;const b=Object.assign({},x);delete b.id;return b})();
+      await delDoc(c+"/"+id);if(after)after();let undone=false;
+      undoToast("Deleted",()=>{undone=true;if(body)setDoc(c+"/"+id,body)},()=>{if(!undone&&body&&body.files&&window.NL_FILES)NL_FILES.remove(filePaths(body.files)).catch(()=>{})})}})}
+function undoToast(msg,undo,gone){const t=$("#toast");t.innerHTML="";t.append(msg);const u=document.createElement("button");u.className="undo";u.textContent="Undo";
+  u.onclick=()=>{undo();t.classList.remove("show")};t.append(u);t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove("show");if(gone)gone()},6000)}
 function mgDoc(c,id){const x=((S.colAll&&S.colAll[c])||[]).find(y=>y.id===id);if(!x)return null;const b=Object.assign({},x);delete b.id;return b}
 V.opportunities=()=>{
   const mineI=S.uid?(mySelf("interest").opps||{}):{};const teams=S.mine.teams||[];
@@ -2370,7 +2438,7 @@ async function renderOnline(){
 
 /* ---------- sheets ---------- */
 function openSheet(html,onMount,kind){S.sheetKind=kind||"static";document.documentElement.classList.add("locked");const r=$("#sheet-root");r.innerHTML=`<div class="sheet-bg" data-act="closebg"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
-  if(kind!=="detail"){const first=r.querySelector("input,textarea,select");if(first)setTimeout(()=>first.focus(),30)}if(onMount)onMount(r)}
+  if(kind!=="detail"&&!r.querySelector(".ef-grouped")){const first=r.querySelector("input,textarea,select");if(first)setTimeout(()=>first.focus(),30)}if(onMount)onMount(r)}
 function closeSheet(){$("#sheet-root").innerHTML="";document.documentElement.classList.remove("locked");S.detail=null;S.sheetKind=null;if(pendingRender)render()}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet-root").innerHTML)closeSheet()});
 function detailHTML(){
@@ -2420,23 +2488,31 @@ const F={
 function editForm(col,id){
   const sc=F[col],cur=id?((S.colAll&&S.colAll[col])||S.col[col]).find(x=>x.id===id)||{}:{};
   const fld=([k,l,type,opts])=>{const v=cur[k],fid="f-"+k;
-    if(type==="cb")return `<label class="cb"><input type="checkbox" id="${fid}" ${v?"checked":""}> ${l}</label>`;
-    if(type==="area")return `<label class="f" for="${fid}">${l}<textarea id="${fid}">${esc(v||"")}</textarea></label>`;
-    if(type==="sel")return `<label class="f" for="${fid}">${l}<select id="${fid}">${opts.map(o=>{const[val,lab]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}" ${String(v)===String(val)?"selected":""}>${esc(lab)}</option>`}).join("")}</select></label>`;
-    return `<label class="f" for="${fid}">${l}<input type="${type}" id="${fid}" value="${esc(v||"")}"></label>`};
+    if(type==="cb")return `<label class="eg-row" for="${fid}"><span>${l}</span><input type="checkbox" class="tg" id="${fid}" ${v?"checked":""}></label>`;
+    if(type==="area")return `<textarea id="${fid}" class="eg-in eg-area" placeholder="${esc(l)}" aria-label="${esc(l)}">${esc(v||"")}</textarea>`;
+    if(type==="sel")return `<label class="eg-row" for="${fid}"><span>${l}</span><select id="${fid}">${opts.map(o=>{const[val,lab]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}" ${String(v)===String(val)?"selected":""}>${esc(lab)}</option>`}).join("")}</select></label>`;
+    if(type==="date"||type==="time")return `<label class="eg-row" for="${fid}"><span>${l}</span><input type="${type}" id="${fid}" value="${esc(v||"")}"></label>`;
+    return `<input type="${type}" id="${fid}" class="eg-in" value="${esc(v||"")}" placeholder="${esc(l)}" aria-label="${esc(l)}">`};
+  // Group the fields: words in cards, dates/times/choices/switches as rows (like iPhone Settings)
+  const groups=[];sc.f.forEach(x=>{const rowish=["date","time","sel","cb"].includes(x[2]);const last=groups[groups.length-1];
+    if(last&&last.rowish===rowish&&rowish)last.items.push(x);else groups.push({rowish,items:[x]})});
+  const groupHTML=groups.map(g=>g.rowish?`<div class="eg-card">${g.items.map(fld).join("")}</div>`:g.items.map(x=>`<div class="eg-l">${x[1]}</div><div class="eg-card">${fld(x)}</div>`).join("")).join("");
+  const settings=[!id&&NOTIFY_COLS.includes(col)?`<label class="eg-row" for="ef-notify"><span>Notify everyone's phones</span><input type="checkbox" class="tg" id="ef-notify" checked></label>`:"",
+    id&&MG_COLS.includes(col)?`<label class="eg-row" for="ef-show"><span>Show in the app<small>Turn off to hide it without deleting</small></span><input type="checkbox" class="tg" id="ef-show" ${cur.hidden?"":"checked"}></label>`:""].filter(Boolean).join("");
   const liveNote=col==="announcements"&&!id&&liveCount()>=MAX_LIVE?`<p class="hint" style="color:var(--warn)">There are already ${liveCount()} live announcements. Members see the newest ${MAX_LIVE}, so the oldest will drop out of view.</p>`:"";
-  openSheet(`<span class="hint" style="font-weight:700">${id?"Edit":"New"}</span><h2>${sc.t}</h2>${sc.hint?`<p class="hint">${sc.hint}</p>`:""}${liveNote}
-   <form id="ef" style="display:flex;flex-direction:column;gap:12px">${FILE_COLS.includes(col)?`<button type="button" class="af-start" data-af="pick">${ic("wand",2)}<span><b>${id?"Update from a flyer or slides":"Fill this in from a flyer or slides"}</b><small>Add the file and the details are filled in for you to check</small></span></button><div class="af-status" id="ef-auto" hidden role="status" aria-live="polite"></div>`:""}${sc.f.map(fld).join("")}<p class="hint" id="ef-err" hidden style="color:var(--bad)"></p>
-   ${FILE_COLS.includes(col)?`<div class="fbox"><span class="fbox-l">Flyers and files</span><div id="ef-files" class="ef-files"></div>
-     <label class="btn quiet small upl">${ic("plus",2)} Add a flyer or file<input type="file" id="ef-file" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt"></label>
-     <span class="hint" style="font-weight:500">Images, PDFs and documents up to 20 MB. Members can open and share them, and anyone they send a file to can see it.</span></div>`:""}
-   ${!id&&NOTIFY_COLS.includes(col)?`<label class="cb"><input type="checkbox" id="ef-notify" checked> Send a notification to everyone's phones</label>`:""}
-   ${id&&MG_COLS.includes(col)?`<label class="cb"><input type="checkbox" id="ef-show" ${cur.hidden?"":"checked"}> Show in the app <span class="hint" style="font-weight:500">(untick to hide it without deleting)</span></label>`:""}
-   <div class="acts"><div class="row"><button class="btn" type="submit">${id?"Save":"Publish"}</button><button class="btn quiet" type="button" data-act="close">Cancel</button></div>${id?'<button class="btn danger small" type="button" id="ef-del">Delete</button>':""}</div></form>`,r=>{
+  openSheet(`<div class="ef-head"><button type="button" class="ef-x" data-act="close">Cancel</button><b>${id?"Edit":"New"} ${esc(sc.t.toLowerCase())}</b><button type="submit" form="ef" class="ef-save">${id?"Save":"Post"}</button></div>
+   ${sc.hint?`<p class="hint ef-hint">${sc.hint}</p>`:""}${liveNote}
+   <form id="ef" class="ef-grouped">${FILE_COLS.includes(col)?`<button type="button" class="af-start" data-af="pick">${ic("wand",2)}<span><b>${id?"Update from a flyer or slides":"Fill this in from a flyer or slides"}</b><small>Add the file and the details are filled in for you to check</small></span></button><div class="af-status" id="ef-auto" hidden role="status" aria-live="polite"></div>`:""}${groupHTML}<p class="hint" id="ef-err" hidden style="color:var(--bad)"></p>
+   ${FILE_COLS.includes(col)?`<div class="eg-l">Flyers and files</div><div class="eg-card eg-files"><div id="ef-files" class="ef-files"></div>
+     <label class="eg-add">${ic("plus",2)} Add a flyer or file<input type="file" id="ef-file" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt"></label></div>
+     <p class="hint eg-foot">Images, PDFs and documents up to 20 MB. Members can open and share them.</p>`:""}
+   ${settings?`<div class="eg-l">Settings</div><div class="eg-card">${settings}</div>`:""}
+   ${id?`<div class="eg-card eg-danger"><button type="button" id="ef-del">Delete ${esc(sc.t.toLowerCase())}</button></div>`:""}
+   <button type="submit" class="btn ef-bottom">${id?"Save changes":"Post"}</button></form>`,r=>{
 let files=(cur.files||[]).slice(),removed=[],busy=0;
-    const fl=r.querySelector("#ef-files"),sub=r.querySelector('#ef button[type=submit]');
+    const fl=r.querySelector("#ef-files"),sub=r.querySelector('.ef-save'),sub2=r.querySelector('.ef-bottom');
     const drawFiles=()=>{if(!fl)return;fl.innerHTML=files.map((f,i)=>`<div class="ef-file">${f.uploading?'<span class="spin"></span>':isImg(f)?`<img src="${esc(f.thumb||f.url)}" alt="">`:ic("notes")}<span><b>${esc(f.name)}</b><small${f.missing?' style="color:var(--bad)"':""}>${f.uploading?"Uploading…":f.missing?"Needs adding again. Remove it, then add the file back":fkind(f)+(f.size?" · "+fsize(f.size):"")}</small></span>${f.uploading?"":`<button type="button" class="btn quiet small ef-rm" data-rm="${i}" aria-label="Remove ${esc(f.name)}">Remove</button>`}</div>`).join("");
-      sub.disabled=busy>0;sub.textContent=busy?"Uploading…":(id?"Save":"Publish")};
+      sub.disabled=sub2.disabled=busy>0;sub.textContent=busy?"Uploading…":(id?"Save":"Post");sub2.textContent=busy?"Uploading…":(id?"Save changes":"Post")};
     drawFiles();
     if(fl)fl.addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;const f=files.splice(Number(b.dataset.rm),1)[0];if(f)removed.push(...filePaths([f]));drawFiles()});
     const inp=r.querySelector("#ef-file");
@@ -2448,7 +2524,7 @@ let files=(cur.files||[]).slice(),removed=[],busy=0;
         try{const done=await uploadOne(file,col);files[files.indexOf(ph)]=done}catch(err){files.splice(files.indexOf(ph),1);toast(err&&/big/.test(err.message)?file.name+" is over 20 MB":"Couldn't upload "+file.name)}
         busy--;drawFiles()}});
     const del=r.querySelector("#ef-del");
-    if(del)del.addEventListener("click",async()=>{if(del.dataset.armed){await delDoc(col+"/"+id);if(window.NL_FILES)NL_FILES.remove(filePaths(cur.files).concat(removed)).catch(()=>{});closeSheet();toast("Deleted")}else{del.dataset.armed="1";del.textContent="Tap again to delete"}});
+    if(del)del.addEventListener("click",()=>askDelete(col,id,cur.title||cur.name||cur.body||sc.t,()=>closeSheet()));
     r.querySelector("#ef").addEventListener("submit",async ev=>{ev.preventDefault();
       const out={};sc.f.forEach(([k,,type])=>{const el=r.querySelector("#f-"+k);out[k]=type==="cb"?el.checked:el.value.trim()});
       const req={prayerwall:["text"],posts:["text"],events:["title","date"],celebrations:["name","date"],announcements:["body"]}[col]||["title"];
@@ -2582,7 +2658,7 @@ function setHTML(el,html){if(!el||el.__h===html)return false;el.innerHTML=html;e
 function doRender(force){
   const ae=document.activeElement;
   if(!force&&ae&&ae.closest&&ae.closest("#view")&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT")){pendingRender=true;renderNav();refreshDetail();return}
-  pendingRender=false;renderNav();refreshDetail();updateBell();document.documentElement.classList.toggle("writing",S.route==="mynote");
+  pendingRender=false;renderNav();refreshDetail();updateBell();document.documentElement.classList.toggle("writing",S.route==="mynote");document.documentElement.classList.toggle("mgr",S.route==="manage");
   const v=$("#view");
   if(!S.ready){if(S.offline)setHTML(v,`<div class="hero"><span class="k">Welcome</span><h2>Sign in to see Next Level</h2><span class="meta">The calendar, news and notes load live once you're signed in to claude.ai with access to this page.</span></div>`+V.about());return}
   const fn=V[S.route]||V.home;
@@ -2686,11 +2762,9 @@ document.addEventListener("click",async e=>{
     openSheet(`<h2>Add something new</h2><div class="menu">${Object.entries(MG_T).map(([c,l])=>`<button data-act="mgnewc" data-c="${c}">${ic("plus",2)}<span>${l}</span></button>`).join("")}</div>`);return}
   if(a==="mgnewc"){closeSheet();editForm(d.c,null);return}
   if(a==="mgf"){S.mgF=d.k;render(true);return}
-  if(a==="mghide"){const body=mgDoc(d.c,d.id);if(!body)return;body.hidden=!body.hidden;body.updatedAt=Date.now();await setDoc(d.c+"/"+d.id,body);toast(body.hidden?"Hidden. Members won't see it.":"Showing in the app again");return}
-  if(a==="mgdel"){const body=mgDoc(d.c,d.id);if(!body)return;await delDoc(d.c+"/"+d.id);let undone=false;
-    const t=$("#toast");t.innerHTML="";t.append("Deleted");const u=document.createElement("button");u.className="undo";u.textContent="Undo";
-    u.onclick=()=>{undone=true;setDoc(d.c+"/"+d.id,body);t.classList.remove("show")};t.append(u);t.classList.add("show");clearTimeout(toastT);
-    toastT=setTimeout(()=>{t.classList.remove("show");if(!undone&&body.files&&window.NL_FILES)NL_FILES.remove(filePaths(body.files)).catch(()=>{})},6000);return}
+  if(a==="mghide"){const body=mgDoc(d.c,d.id);if(!body)return;const was=!!body.hidden;body.hidden=!was;body.updatedAt=Date.now();await setDoc(d.c+"/"+d.id,body);
+    undoToast(body.hidden?"Hidden. Members won't see it.":"Showing in the app again",async()=>{const b=mgDoc(d.c,d.id);if(b){b.hidden=was;await setDoc(d.c+"/"+d.id,b)}});return}
+  if(a==="mgdel"){const x=mgItems().find(y=>y.c===d.c&&y.id===d.id);document.querySelectorAll(".mg-sw").forEach(o=>{o.classList.remove("open");o.querySelector(".ios-r").style.transform=""});askDelete(d.c,d.id,x?x.title:"this");return}
   if(a==="mwsave"||a==="mwreset"){const cur=Object.assign({},wordingDoc());delete cur.id;
     WORDING.forEach(([k,,def])=>{const el=document.getElementById("mw-"+k);const v=a==="mwreset"?"":(el?el.value.trim():"");cur[k]=v&&v!==def?v:""});
     cur.updatedAt=Date.now();await setDoc("settings/wording",cur);toast(a==="mwreset"?"Original words back":"Saved. Everyone sees the new words.");render(true);return}
