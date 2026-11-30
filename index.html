@@ -17,7 +17,7 @@
 <body>
 <script>
 /* Trial: always show the newest version. GitHub lets phones keep a page for 10 minutes, so check for a newer one and refresh. */
-(function(){var V="20261130222543";window.NL_TRIAL_VER=V;
+(function(){var V="20261130222903";window.NL_TRIAL_VER=V;
   function check(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
     if(!t||t===V)return;var k="nl.updatedTo";try{if(sessionStorage.getItem(k)===t)return;sessionStorage.setItem(k,t);sessionStorage.setItem("nl.splash","1")}catch(e){}
     fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}
@@ -389,12 +389,20 @@ input.af-new,textarea.af-new{box-shadow:0 0 0 2px #E7C27D;background-color:rgba(
 .mg-chip{flex:none;height:24px;padding:0 9px;border-radius:999px;background:var(--soft,#EFEAE0);color:var(--muted);font-weight:700;font-size:12px;display:inline-flex;align-items:center}
 .mg-chip.live{background:#DDF3E6;color:#1F6B45}.mg-chip.warn{background:#FFF1D6;color:#8A5200}
 .mg-top{display:flex;justify-content:space-between;align-items:center}.mg-new{display:flex;align-items:center;gap:4px;background:none;border:0;color:var(--accent);font:600 17px var(--body,inherit);cursor:pointer;padding:8px 0}
+.mg-new svg{width:20px;height:20px;flex:none}
 .mg-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 6px;padding:0 16px}.mg-chips::-webkit-scrollbar{display:none}
 .mg-chips button{flex:none;height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--body,inherit);cursor:pointer}
 .mg-chips button small{color:var(--muted);font-weight:600;margin-left:2px}.mg-chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.mg-chips button.on small{color:inherit;opacity:.7}
-.mg-entry{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;margin:0 0 16px}
-.mg-entry .mg-ic{width:40px;height:40px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}.mg-entry .mg-ic svg{stroke:#fff}
-.mg-entry .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.mg-entry b{font-size:17px}.mg-entry small{font-size:13.5px;color:var(--muted)}
+.mg-entry{display:grid!important;grid-template-columns:44px minmax(0,1fr) 16px;align-items:center;gap:6px 14px;padding:16px!important;border-radius:20px;background:var(--surface);border:1px solid var(--line);color:var(--ink)!important;text-decoration:none!important;margin:2px 0 18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.mg-entry .mg-ic{width:44px;height:44px;border-radius:13px;background:var(--accent);display:grid;place-items:center}
+.mg-entry .mg-ic svg{width:22px!important;height:22px!important;stroke:#fff;flex:none}
+.mg-entry .t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mg-entry .t b{font-size:17px;font-weight:700;line-height:1.25}
+.mg-entry .t small{font-size:13.5px;color:var(--muted);line-height:1.3}
+.mg-entry>.mg-go{width:16px!important;height:16px!important;color:var(--muted);flex:none}
+.mg-entry .mg-stats{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mg-entry .mg-stats span{height:24px;padding:0 9px;border-radius:999px;background:var(--soft,rgba(127,127,127,.12));color:var(--ink);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.mg-entry .mg-stats .dot{width:7px;height:7px;border-radius:50%;padding:0;height:7px}
 .mg-words{display:flex;flex-direction:column;gap:14px}.mg-words textarea{font-size:16px}
 .sw-del{position:absolute;right:0;top:0;bottom:0;width:92px;border:0;background:#E5484D;color:#fff;font:700 15px var(--body,inherit);cursor:pointer}
 #toast .undo{margin-left:12px;background:none;border:0;color:inherit;font:800 15px var(--body,inherit);text-decoration:underline;cursor:pointer;pointer-events:auto}
@@ -1944,7 +1952,7 @@ V.news=()=>{
      ${p.title?`<h3 style="font-size:22px">${esc(p.title)}</h3>`:""}${clampText(p.text,"p:"+p.id)}${filesHTML(p.files)}${reactBar(p.id)}${isLeader()?`<div class="row">${editLink("posts",p.id)}</div>`:""}</article>`).join(""):'<p class="empty">Nothing here yet.</p>'}</section>`;
 };
 V.more=()=>`<div class="ph"><h1>More</h1></div>
-  ${S.admin?`<a class="mg-entry" href="#manage"><span class="mg-ic">${ic("edit",2)}</span><span class="t"><b>Manage the app</b><small>Change, hide or delete anything</small></span>${mgTidy()?`<span class="mg-chip warn">${mgTidy()} to tidy</span>`:""}${ic("chev",2)}</a>`:""}
+  ${S.admin?mgEntry():""}
   <div class="tiles">${[["news","news","News","Announcements and updates"],["give","gift","Give","Tithes and offerings"],["members","users","Members","Profiles and birthdays"],["opportunities","opp","Opportunities","Serve, grow, careers, outreach"],["notes","notes","Series Notes","Fill-in notes for each message"],["prayer","prayer","Prayer","Requests and the prayer wall"],["about","info","About us","Mission, vision, values"]].map(([k,i,t,s])=>`<a class="tile" href="#${k}">${ic(i)}<b>${t}</b><small>${s}</small></a>`).join("")}</div>
   <div class="menu">
    ${S.uid?`<button data-act="myprof">${ic("users")}<span>My profile<small>What you do, scripture, get to know me</small></span></button>`:""}
@@ -2170,6 +2178,9 @@ function mgItems(){const t=tkey(),out=[];
     else if(c==="celebrations"){title=(x.name||"")+(x.kind?" · "+x.kind:"");sub=dshort(x.date);ended=!!x.date&&x.date<t}
     out.push({c,id:x.id,title:title||"Untitled",sub,ended,hidden:!!x.hidden,sortk,text:(title+" "+sub+" "+(x.body||x.desc||x.text||"")+" "+MG_T[c]).toLowerCase()})}));
   return out}
+function mgEntry(){const it=mgItems(),live=it.filter(x=>!x.hidden&&!x.ended).length,tidy=it.filter(x=>x.ended&&!x.hidden).length,hid=it.filter(x=>x.hidden).length;
+  return `<a class="mg-entry" href="#manage"><span class="mg-ic">${ic("edit",2)}</span><span class="t"><b>Manage the app</b><small>Change, hide or delete anything members see</small></span><svg class="mg-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P.chev}</svg>
+   <span class="mg-stats"><span><i class="dot" style="background:#2FA866"></i>${live} live</span>${tidy?`<span><i class="dot" style="background:#E0A100"></i>${tidy} to tidy</span>`:""}${hid?`<span><i class="dot" style="background:#8A94A3"></i>${hid} hidden</span>`:""}</span></a>`}
 function mgTidy(){return mgItems().filter(x=>x.ended&&!x.hidden).length}
 function mgRow(x){const chip=x.hidden?`<span class="mg-chip">Hidden</span>`:x.ended?`<span class="mg-chip">Ended</span>`:`<span class="mg-chip live">Live</span>`;
   return `<div class="sw mg-sw" data-text="${esc(x.text)}"><div class="sw-acts"><button class="sw-hide" data-act="mghide" data-c="${x.c}" data-id="${esc(x.id)}" tabindex="-1">${x.hidden?"Show":"Hide"}</button><button class="sw-del" data-act="mgdel" data-c="${x.c}" data-id="${esc(x.id)}" tabindex="-1">Delete</button></div>
