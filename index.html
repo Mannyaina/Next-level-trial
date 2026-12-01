@@ -17,7 +17,7 @@
 <body>
 <script>
 /* Trial: always show the newest version. GitHub lets phones keep a page for 10 minutes, so check for a newer one and refresh. */
-(function(){var V="20261130224046";window.NL_TRIAL_VER=V;
+(function(){var V="20261201163848";window.NL_TRIAL_VER=V;
   function check(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
     if(!t||t===V)return;var k="nl.updatedTo";try{if(sessionStorage.getItem(k)===t)return;sessionStorage.setItem(k,t);sessionStorage.setItem("nl.splash","1")}catch(e){}
     fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}
@@ -902,7 +902,9 @@ pre.wa{white-space:pre-wrap;background:var(--surface);border-radius:14px;padding
     var fromNet=function(){startFilm(url);saveForNextTime(url)};
     if(!window.caches){fromNet();return}
     caches.open(CACHE).then(function(c){return c.match(url)}).then(function(hit){
-      if(!hit){fromNet();return}
+      // First open on this phone: stream the lighter 1080p film so it starts straight away,
+      // and save the 4K film quietly for every open after this one.
+      if(!hit){startFilm(LOW);saveForNextTime(url);return}
       return hit.blob().then(function(b){if(!b||!b.size){fromNet();return}startFilm(URL.createObjectURL(b))});
     }).catch(fromNet);
   });
