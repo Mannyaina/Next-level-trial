@@ -17,7 +17,7 @@
 <body>
 <script>
 /* Trial: always show the newest version. GitHub lets phones keep a page for 10 minutes, so check for a newer one and refresh. */
-(function(){var V="20261201165811";window.NL_TRIAL_VER=V;
+(function(){var V="20261201170801";window.NL_TRIAL_VER=V;
   function check(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
     if(!t||t===V)return;var k="nl.updatedTo";try{if(sessionStorage.getItem(k)===t)return;sessionStorage.setItem(k,t);sessionStorage.setItem("nl.splash","1")}catch(e){}
     fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}
@@ -389,6 +389,21 @@ input.af-new,textarea.af-new{box-shadow:0 0 0 2px #E7C27D;background-color:rgba(
 .mg-chip{flex:none;height:24px;padding:0 9px;border-radius:999px;background:var(--soft,#EFEAE0);color:var(--muted);font-weight:700;font-size:12px;display:inline-flex;align-items:center}
 .mg-chip.live{background:#DDF3E6;color:#1F6B45}.mg-chip.warn{background:#FFF1D6;color:#8A5200}
 .mg-top{display:flex;justify-content:space-between;align-items:center}.mg-new{display:flex;align-items:center;gap:4px;background:none;border:0;color:var(--accent);font:600 17px var(--body,inherit);cursor:pointer;padding:8px 0}
+.av img,.pc-av img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-photo{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 10px;text-align:center}
+.pf-av{position:relative;background:none;border:0;padding:0;cursor:pointer}.pf-av .av{width:104px;height:104px;font-size:36px}
+.pf-av i{position:absolute;right:0;bottom:2px;width:34px;height:34px;border-radius:50%;background:var(--accent);border:3px solid var(--bg);display:grid;place-items:center;color:var(--bg)}.pf-av i svg{width:17px;height:17px;stroke:currentColor}
+.pf-link{background:none;border:0;color:var(--accent);font:700 16px var(--body,inherit);cursor:pointer;padding:4px}.pf-photo small{color:var(--muted);font-size:13px}
+.cfm .pm-b{display:flex;align-items:center;gap:14px;width:100%;height:58px;padding:0 18px;box-sizing:border-box;border:0;background:none;color:var(--ink);font:600 17px var(--body,inherit);cursor:pointer;text-align:left}
+.cfm .pm-b+.pm-b{border-top:1px solid var(--line)}.cfm .pm-b svg{width:22px;height:22px}.cfm .pm-rm{color:#E5484D}
+.pc-bg{position:fixed;inset:0;z-index:700;background:#000;display:flex;flex-direction:column;color:#fff;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.pc-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:54px;padding:0 16px}.pc-top b{font-size:17px}
+.pc-top button{background:none;border:0;color:#fff;font:600 17px var(--body,inherit);cursor:pointer;padding:10px 0}.pc-x{justify-self:start}.pc-ok{justify-self:end;color:var(--accent)!important;font-weight:800!important}
+.pc-stage{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab}
+.pc-stage img{position:absolute;left:50%;top:50%;transform-origin:center;max-width:none;user-select:none;-webkit-user-select:none;pointer-events:none}
+.pc-ring{display:block;position:absolute;left:50%;top:50%;width:min(78vw,340px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 100vmax rgba(0,0,0,.6);pointer-events:none}
+.pc-zoom{display:flex;align-items:center;gap:12px;padding:14px 28px 4px}.pc-zoom input{flex:1}.pc-zoom svg{width:20px;height:20px}
+.pc-hint{text-align:center;font-size:13px;opacity:.75;margin:4px 0 16px}
 .ev-next{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:20px;background:var(--surface);border:1px solid var(--line);cursor:pointer;margin-bottom:6px}
 .ev-next .ev-k{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 .ev-next h3{margin:0;font-size:25px;line-height:1.15;font-weight:800;color:var(--ink)}.ev-next p{margin:0;font-size:14.5px;color:var(--muted)}
@@ -1579,6 +1594,8 @@ let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add
 const ls={get(k,d){try{const v=localStorage.getItem("nl."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("nl."+k,JSON.stringify(v))}catch(e){}}};
 
 const P={
+  camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/>',
   edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
  home:'<path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/>',
  calendar:'<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
@@ -1662,10 +1679,12 @@ function liveAnn(){return S.col.announcements.filter(annLive).sort((a,b)=>(b.pin
 function liveCount(){return S.col.announcements.filter(annLive).length}
 
 /* ---------- people ---------- */
+function photoOf(id){const p=(S.self.profiles||{})[id];return p&&p.photo&&(typeof canSeeProf!=="function"||canSeeProf(id))?p.photo:""}
+function withPhotos(ps){Object.keys(ps||{}).forEach(id=>{const ph=photoOf(id);if(ph&&ps[id])ps[id]=Object.assign({},ps[id],{avatarUrl:ph})});return ps}
 async function fillNames(root){
   if(!S.user||!root)return;const els=[...root.querySelectorAll("[data-uid],[data-uids]")];const ids=new Set();
   els.forEach(e=>{if(e.dataset.uid)ids.add(e.dataset.uid);(e.dataset.uids||"").split(",").filter(Boolean).forEach(i=>ids.add(i))});
-  if(!ids.size)return;let ps;try{ps=await S.user.profiles([...ids])}catch(e){return}
+  if(!ids.size)return;let ps;try{ps=withPhotos(await S.user.profiles([...ids]))}catch(e){return}
   els.forEach(e=>{
     if(e.dataset.uid){const p=ps[e.dataset.uid];if(!p)return;if(e.dataset.as==="img"){e.innerHTML="";const im=new Image();im.alt="";im.src=p.avatarUrl;e.appendChild(im)}else e.textContent=p.isMe?"You":(p.name||"Someone")}
     if(e.dataset.uids){const arr=e.dataset.uids.split(",").filter(Boolean);const f=e.querySelector(".faces"),t=e.querySelector(".names");
@@ -1909,10 +1928,51 @@ let autoChk=0;const autoDone=new Set();
 function autoBirthdays(){if(!S.admin||!S.ready||!S.uid||Date.now()-autoChk<60000)return;if(!S.loaded.has("posts")||!S.loaded.has("settings")||!S.loaded.has("bdays"))return;autoChk=Date.now();
   const c=bcfg();if(!c.auto)return;const n=new Date();if(pad(n.getHours())+":"+pad(n.getMinutes())<c.time)return;
   Object.keys(S.self.bdays).forEach(u=>{const b=bdayOf(u);if(!b||!b.show||b.n!==0||bPosted(u,b.d)||autoDone.has(u))return;autoDone.add(u);postBday(u,{auto:true}).catch(()=>{})})}
+/* ---------- Profile photo: take or choose, frame it in the circle, save a small copy ---------- */
+function photoMenu(){const has=!!profOf(S.uid).photo;const o=document.createElement("div");o.className="cfm-bg";
+  o.innerHTML=`<div class="cfm" role="dialog" aria-modal="true" aria-label="Profile photo"><div class="cfm-g pm">
+   <label class="pm-b">${ic("camera",2)}<span>Take a photo</span><input type="file" accept="image/*" capture="user" hidden></label>
+   <label class="pm-b">${ic("image",2)}<span>Choose from my photos</span><input type="file" accept="image/*" hidden></label>
+   ${has?`<button class="pm-b pm-rm">${ic("trash",2)}<span>Remove photo</span></button>`:""}</div><button class="cfm-no">Cancel</button></div>`;
+  document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add("in"));const shut=()=>{o.classList.remove("in");setTimeout(()=>o.remove(),200)};
+  o.addEventListener("click",async e=>{if(e.target===o||e.target.closest(".cfm-no")){shut();return}
+    if(e.target.closest(".pm-rm")){shut();const cur=Object.assign({},profOf(S.uid));const path=cur.photoPath;delete cur.photo;delete cur.photoPath;delete cur.id;cur.updatedAt=Date.now();S.self.profiles[S.uid]=cur;
+      await setDoc("profiles/"+S.uid,cur);if(path&&window.NL_FILES&&NL_FILES.removeAvatar)NL_FILES.removeAvatar(path).catch(()=>{});toast("Photo removed");refreshPhotoBits();}});
+  o.querySelectorAll("input[type=file]").forEach(inp=>inp.addEventListener("change",()=>{const f=inp.files&&inp.files[0];shut();if(f)photoCrop(f)}))}
+function refreshPhotoBits(){document.querySelectorAll(".pf-link").forEach(b=>b.textContent=profOf(S.uid).photo?"Change photo":"Add a photo");const sh=$("#sheet-root .sheet");if(sh)fillNames(sh);render(true)}
+function photoCrop(file){const url=URL.createObjectURL(file);const o=document.createElement("div");o.className="pc-bg";
+  o.innerHTML=`<div class="pc-top"><button class="pc-x">Cancel</button><b>Move and zoom</b><button class="pc-ok">Use photo</button></div>
+   <div class="pc-stage"><img alt="" draggable="false"><span class="pc-ring"></span></div>
+   <label class="pc-zoom">${ic("image",2)}<input type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom"></label><p class="pc-hint">Drag to move · pinch or slide to zoom</p>`;
+  document.body.appendChild(o);const img=o.querySelector("img"),stage=o.querySelector(".pc-stage"),zoom=o.querySelector("input[type=range]");
+  let base=1,z=1,x=0,y=0,R=0;const clamp=()=>{const w=img.naturalWidth*base*z,h=img.naturalHeight*base*z;x=Math.min((w-R)/2,Math.max(-(w-R)/2,x));y=Math.min((h-R)/2,Math.max(-(h-R)/2,y))};
+  const draw=()=>{clamp();img.style.transform=`translate(-50%,-50%) translate(${x}px,${y}px) scale(${base*z})`};
+  img.onload=()=>{R=stage.querySelector(".pc-ring").offsetWidth;base=R/Math.min(img.naturalWidth,img.naturalHeight);draw()};img.src=url;
+  const pts=new Map();let last=null,dist0=0,z0=1;
+  stage.addEventListener("pointerdown",e=>{stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const [a,b]=[...pts.values()];dist0=Math.hypot(a.x-b.x,a.y-b.y);z0=z}last={x:e.clientX,y:e.clientY}});
+  stage.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2){const [a,b]=[...pts.values()];z=Math.min(4,Math.max(1,z0*Math.hypot(a.x-b.x,a.y-b.y)/(dist0||1)));zoom.value=z;draw();return}
+    if(last){x+=e.clientX-last.x;y+=e.clientY-last.y;last={x:e.clientX,y:e.clientY};draw()}});
+  const up=e=>{pts.delete(e.pointerId);last=pts.size===1?[...pts.values()][0]:null};stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",up);
+  stage.addEventListener("wheel",e=>{e.preventDefault();z=Math.min(4,Math.max(1,z*(e.deltaY<0?1.08:1/1.08)));zoom.value=z;draw()},{passive:false});
+  zoom.addEventListener("input",()=>{z=+zoom.value;draw()});
+  const close=()=>{o.remove();URL.revokeObjectURL(url)};o.querySelector(".pc-x").onclick=close;
+  o.querySelector(".pc-ok").onclick=async()=>{const ok=o.querySelector(".pc-ok");ok.disabled=true;ok.textContent="Saving…";
+    try{const S2=384,c=document.createElement("canvas");c.width=c.height=S2;const g=c.getContext("2d");const sc=base*z,k=S2/R;
+      const w=img.naturalWidth*sc,h=img.naturalHeight*sc;g.drawImage(img,(R/2-w/2+x)*k,(R/2-h/2+y)*k,w*k,h*k);
+      const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.84));
+      const cur=Object.assign({},profOf(S.uid));delete cur.id;const old=cur.photoPath;
+      let up;if(window.NL_FILES&&NL_FILES.avatar)up=await NL_FILES.avatar(blob);else up={url:c.toDataURL("image/jpeg",0.8),path:""};
+      cur.photo=up.url;cur.photoPath=up.path||"";cur.updatedAt=Date.now();S.self.profiles[S.uid]=cur;await setDoc("profiles/"+S.uid,cur);
+      if(old&&old!==cur.photoPath&&window.NL_FILES&&NL_FILES.removeAvatar)NL_FILES.removeAvatar(old).catch(()=>{});
+      close();toast("Photo saved");refreshPhotoBits()}catch(err){ok.disabled=false;ok.textContent="Use photo";toast("Couldn't save the photo. Try again.")}}}
 function profSheet(){
   const p=profOf(S.uid),b=mySelf("bdays");const val=k=>esc(p[k]||"");
   const fld=(k,l,ph,area)=>`<label class="f" for="pf-${k}">${l}${area?`<textarea id="pf-${k}" placeholder="${ph||""}">${val(k)}</textarea>`:`<input id="pf-${k}" value="${val(k)}" placeholder="${ph||""}">`}</label>`;
-  openSheet(`<h2>My profile</h2><p class="hint">Fill in as much or as little as you like. Leave anything blank to hide it.</p>
+  openSheet(`<h2>My profile</h2>
+  <div class="pf-photo"><button type="button" class="pf-av" data-act="pfphoto" aria-label="${p.photo?"Change":"Add"} your photo"><span class="av" data-uid="${esc(S.uid)}" data-as="img"></span><i>${ic("camera",2.2)}</i></button>
+   <button type="button" class="pf-link" data-act="pfphoto">${p.photo?"Change photo":"Add a photo"}</button><small>Optional. Your initials show until you add one.</small></div>
+  <p class="hint">Fill in as much or as little as you like. Leave anything blank to hide it.</p>
   <div class="menu"><button data-act="bday">${ic("cake")}<span>${b.md?"Birthday: "+longMD(b.md):"Add my birthday"}<small>Day and month only, never the year</small></span></button></div>
   ${b.md?`<label class="cb"><input type="checkbox" id="pf-show" ${b.show!==false?"checked":""}> Celebrate my birthday in the app</label>`:""}
   ${fld("job","What I do","e.g. Nurse, student, accountant")}${fld("team","Team I serve in","e.g. Media team")}${fld("joined","Year I joined Next Level","e.g. 2023")}
@@ -1920,10 +1980,10 @@ function profSheet(){
   <h3 style="margin:6px 0 0;font-family:var(--display);font-size:22px">Get to know me</h3>
   ${fld("food","Favourite food")}${fld("song","Favourite worship song")}${fld("hobbies","Hobbies")}${fld("fun","Fun fact")}${fld("ask","Ask me about")}
   <label class="f" for="pf-vis">Who can see my profile<select id="pf-vis"><option value="all" ${p.vis!=="leaders"?"selected":""}>Everyone in Next Level</option><option value="leaders" ${p.vis==="leaders"?"selected":""}>Leaders only</option></select></label>
-  <div class="acts"><div class="row"><button class="btn" id="pf-save">Save</button><button class="btn quiet" data-act="close">Cancel</button></div></div>`,r=>{
+  <div class="acts"><div class="row"><button class="btn" id="pf-save">Save</button><button class="btn quiet" data-act="close">Cancel</button></div></div>`,r=>{fillNames(r);
     r.querySelector("#pf-save").addEventListener("click",()=>{if(!memberCanWrite()){toast("Your access is view-only.");return}
       const out={};["job","team","joined","ref","verse","food","song","hobbies","fun","ask","vis"].forEach(k=>{out[k]=r.querySelector("#pf-"+k).value.trim().slice(0,k==="verse"?400:120)});
-      Object.keys(out).forEach(k=>{if(!out[k])delete out[k]});out.updatedAt=Date.now();S.self.profiles[S.uid]=out;setDoc("profiles/"+S.uid,out).then(()=>toast("Profile saved"));
+      Object.keys(out).forEach(k=>{if(!out[k])delete out[k]});{const cur=profOf(S.uid);if(cur.photo){out.photo=cur.photo;out.photoPath=cur.photoPath||""}}out.updatedAt=Date.now();S.self.profiles[S.uid]=out;setDoc("profiles/"+S.uid,out).then(()=>toast("Profile saved"));
       const sh=r.querySelector("#pf-show");if(sh&&b.md&&(b.show!==false)!==sh.checked){const nb=Object.assign({},b,{show:sh.checked,updatedAt:Date.now()});S.self.bdays[S.uid]=nb;setDoc("bdays/"+S.uid,nb)}
       closeSheet();render()});
   });
@@ -2063,6 +2123,7 @@ V.member=()=>{const u=S.memberId;if(!u)return V.members();
    ${p.job||p.team?`<p class="pc-sub">${esc([p.job,p.team].filter(Boolean).join(" · "))}</p>`:""}
    <div class="pc-stats"><div><b class="g">${b&&b.show?shortMD(b.md):"—"}</b><small>Birthday</small></div><div><b>${esc(p.joined||"—")}</b><small>Joined NL</small></div><div><b>${eventsAttended(u)}</b><small>Events</small></div></div>
    ${p.ref||p.verse?`<p class="pc-verse">${p.verse?"“"+esc(p.verse)+"”":""}<cite>${esc(p.ref||"")}</cite></p>`:""}
+   ${me?`<button class="btn ghost small" data-act="pfphoto" style="align-self:center">${ic("camera",2)} ${p.photo?"Change my photo":"Add a photo"}</button>`:p.photo&&isLeader()?`<button class="btn ghost small" data-act="pfrmother" data-u="${esc(u)}" style="align-self:center">Remove this photo</button>`:""}
   </article>
   ${gtk.length?`<section class="sect"><div class="st">Get to know me</div><div class="gtk">${gtk.map(([l,v])=>`<div><small>${l}</small><b>${esc(v)}</b></div>`).join("")}</div></section>`:me?`<p class="quiet-line">Add a few things about you so people can get to know you.</p>`:""}
   ${me&&p.vis==="leaders"?`<p class="hint">Only leaders can see your profile.</p>`:""}
@@ -2458,13 +2519,13 @@ async function renderOnline(){
   const o=$("#online"),so=$("#side-online");
   if(!S.room||n<2){o.hidden=true}else{o.hidden=false;o.innerHTML=`<span class="faces"></span><i></i>${n} here now`}
   if(so)so.innerHTML=S.room?`<span class="faces"></span><span class="names">${n===1?"Just you":n+" people"}</span>`:"<span>Not available in this view.</span>";
-  if(S.user&&ids.length){try{const ps=await S.user.profiles(ids);[o,so].forEach(el=>{if(!el)return;const f=el.querySelector(".faces");if(f){f.innerHTML="";ids.slice(0,4).forEach(id=>{const im=new Image();im.alt="";im.src=ps[id].avatarUrl;f.appendChild(im)})}
+  if(S.user&&ids.length){try{const ps=withPhotos(await S.user.profiles(ids));[o,so].forEach(el=>{if(!el)return;const f=el.querySelector(".faces");if(f){f.innerHTML="";ids.slice(0,4).forEach(id=>{const im=new Image();im.alt="";im.src=ps[id].avatarUrl;f.appendChild(im)})}
     if(el===so&&n>1){const t=el.querySelector(".names");const nm=ids.map(id=>ps[id].isMe?"You":(ps[id].name||"Someone").split(" ")[0]);t.textContent=nm.length<=3?nm.join(", "):nm.slice(0,2).join(", ")+" and "+(nm.length-2)+" others"}})}catch(e){}}
 }
 
 /* ---------- sheets ---------- */
 function openSheet(html,onMount,kind){S.sheetKind=kind||"static";document.documentElement.classList.add("locked");const r=$("#sheet-root");r.innerHTML=`<div class="sheet-bg" data-act="closebg"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
-  if(kind!=="detail"&&!r.querySelector(".ef-grouped")){const first=r.querySelector("input,textarea,select");if(first)setTimeout(()=>first.focus(),30)}if(onMount)onMount(r)}
+  if(kind!=="detail"&&!r.querySelector(".ef-grouped,.pf-photo")){const first=r.querySelector("input,textarea,select");if(first)setTimeout(()=>first.focus(),30)}if(onMount)onMount(r)}
 function closeSheet(){$("#sheet-root").innerHTML="";document.documentElement.classList.remove("locked");S.detail=null;S.sheetKind=null;if(pendingRender)render()}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet-root").innerHTML)closeSheet()});
 function detailHTML(){
@@ -2784,6 +2845,9 @@ document.addEventListener("click",async e=>{
   if(a==="new"){editForm(d.col,null);return}
   if(a==="edit"){editForm(d.col,d.id);return}
   if(a==="mgedit"){editForm(d.c,d.id);return}
+  if(a==="pfphoto"){if(!S.uid)return;photoMenu();return}
+  if(a==="pfrmother"){const cur=Object.assign({},profOf(d.u));const path=cur.photoPath;delete cur.photo;delete cur.photoPath;delete cur.id;cur.updatedAt=Date.now();S.self.profiles[d.u]=cur;await setDoc("profiles/"+d.u,cur);
+    if(path&&window.NL_FILES&&NL_FILES.removeAvatar)NL_FILES.removeAvatar(path).catch(()=>{});toast("Photo removed");render(true);return}
   if(a==="mgnew"){const f=S.mgF&&S.mgF!=="all"?S.mgF:null;if(f){editForm(f,null);return}
     openSheet(`<h2>Add something new</h2><div class="menu">${Object.entries(MG_T).map(([c,l])=>`<button data-act="mgnewc" data-c="${c}">${ic("plus",2)}<span>${l}</span></button>`).join("")}</div>`);return}
   if(a==="mgnewc"){closeSheet();editForm(d.c,null);return}
