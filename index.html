@@ -17,7 +17,7 @@
 <body>
 <script>
 /* Trial: always show the newest version. GitHub lets phones keep a page for 10 minutes, so check for a newer one and refresh. */
-(function(){var V="20261201163848";window.NL_TRIAL_VER=V;
+(function(){var V="20261201165811";window.NL_TRIAL_VER=V;
   function check(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
     if(!t||t===V)return;var k="nl.updatedTo";try{if(sessionStorage.getItem(k)===t)return;sessionStorage.setItem(k,t);sessionStorage.setItem("nl.splash","1")}catch(e){}
     fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}
@@ -389,6 +389,21 @@ input.af-new,textarea.af-new{box-shadow:0 0 0 2px #E7C27D;background-color:rgba(
 .mg-chip{flex:none;height:24px;padding:0 9px;border-radius:999px;background:var(--soft,#EFEAE0);color:var(--muted);font-weight:700;font-size:12px;display:inline-flex;align-items:center}
 .mg-chip.live{background:#DDF3E6;color:#1F6B45}.mg-chip.warn{background:#FFF1D6;color:#8A5200}
 .mg-top{display:flex;justify-content:space-between;align-items:center}.mg-new{display:flex;align-items:center;gap:4px;background:none;border:0;color:var(--accent);font:600 17px var(--body,inherit);cursor:pointer;padding:8px 0}
+.ev-next{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:20px;background:var(--surface);border:1px solid var(--line);cursor:pointer;margin-bottom:6px}
+.ev-next .ev-k{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.ev-next h3{margin:0;font-size:25px;line-height:1.15;font-weight:800;color:var(--ink)}.ev-next p{margin:0;font-size:14.5px;color:var(--muted)}
+.ev-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
+.ev-go{flex:none;height:42px;padding:0 18px;border-radius:999px;border:0;background:var(--accent);color:var(--bg);font:800 15px var(--body,inherit);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.ev-go.on{background:#2FA866;color:#fff}.ev-go svg{width:16px;height:16px}
+.ev-list{border-radius:16px;background:var(--surface);border:1px solid var(--line);overflow:hidden;margin-bottom:8px}
+.ev-r{display:flex;align-items:center;gap:12px;padding:11px 12px;cursor:pointer}.ev-r+.ev-r{border-top:1px solid var(--line)}
+.ev-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.ev-t>b{font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-t>span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-who{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin:0}.ev-who .faces{display:flex}
+.ev-who .faces img{width:20px;height:20px;border-radius:50%;border:2px solid var(--surface);margin-left:-7px}.ev-who .faces img:first-child{margin-left:0}
+.ev-q{flex:none;height:32px;min-width:32px;padding:0 12px;border-radius:999px;border:1.5px solid var(--accent);background:none;color:var(--accent);font:700 13px var(--body,inherit);cursor:pointer;display:grid;place-items:center}
+.ev-q.on{background:#2FA866;border-color:#2FA866;color:#fff;padding:0;width:34px;height:34px}.ev-q svg{width:16px;height:16px}
+.det-flyer .flyers{margin:-4px 0 6px}.det-flyer .flyer img{max-height:52vh;object-fit:contain}.det-flyer:empty{display:none}
 .mg-new{width:38px;height:38px;border-radius:50%;background:var(--accent)!important;color:var(--bg)!important;display:grid!important;place-items:center;padding:0!important}
 .mg-new svg{width:20px;height:20px;flex:none;stroke:currentColor}
 .mg-r{gap:12px!important;padding:10px 12px!important}
@@ -1975,6 +1990,15 @@ V.calendar=()=>{
 };
 V.events=()=>{
   const t=ymd(today());const up=S.col.events.filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date)),past=S.col.events.filter(e=>e.date<t).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  // Kept minimal: no flyers here. The next event is a little bigger; tap any event to see its flyer and details.
+  const whenTxt=e=>`${DAYS[pd(e.date).getDay()]} ${pd(e.date).getDate()} ${MON[pd(e.date).getMonth()]}${e.time?" · "+esc(tr(e.time,e.end)):""}${e.where?" · "+esc(e.where):""}`;
+  const soon=e=>{const n=Math.round((pd(e.date)-pd(t))/864e5);return n<=0?"Today":n===1?"Tomorrow":n<14?"In "+n+" days":DAYL[pd(e.date).getDay()]};
+  const who=ids=>ids.length?`<div class="people ev-who" data-uids="${ids.join(",")}"><span class="faces"></span><span><span class="names">${ids.length}</span> going</span></div>`:"";
+  const next=e=>{const g=going(e.id),ids=goingIds(e.id);return `<article class="ev-next" data-act="detail" data-k="e:${esc(e.id)}" data-d="${e.date}"><span class="ev-k">Next up · ${soon(e)}${e.tbc?" · date TBC":""}</span>
+    <h3>${esc(e.title)}</h3><p>${whenTxt(e)}</p><div class="ev-foot">${who(ids)||'<span></span>'}<button class="ev-go ${g?"on":""}" data-act="rsvp" data-id="${esc(e.id)}">${g?ic("check",3)+" You're going":"I'm going"}</button></div></article>`};
+  const row=e=>{const d=pd(e.date),g=going(e.id),ids=goingIds(e.id);return `<div class="ev-r" data-act="detail" data-k="e:${esc(e.id)}" data-d="${e.date}"><span class="mg-lead mg-date"><small>${MON[d.getMonth()].slice(0,3).toUpperCase()}</small><b>${d.getDate()}</b></span>
+    <span class="ev-t"><b>${esc(e.title)}</b><span>${whenTxt(e)}${e.tbc?" · TBC":""}</span>${who(ids)}</span>
+    <button class="ev-q ${g?"on":""}" data-act="rsvp" data-id="${esc(e.id)}" aria-label="${g?"You're going to":"Going to"} ${esc(e.title)}?">${g?ic("check",3):"Going?"}</button></div>`};
   const card=e=>{const d=pd(e.date),g=going(e.id),ids=goingIds(e.id),o={rk:"e:"+e.id,title:e.title};
     return `<article class="opp"><span class="hint" style="font-weight:700">${DAYL[d.getDay()]} ${d.getDate()} ${MONL[d.getMonth()]}${e.tbc?' · <span style="color:var(--warn)">date TBC</span>':""} · ${esc(tr(e.time,e.end))}</span>
     <h3 style="font-size:26px">${esc(e.title)}</h3>${e.where?`<p class="hint" style="font-size:14px">${esc(e.where)}</p>`:""}${e.desc?`<p style="white-space:pre-wrap">${esc(e.desc)}</p>`:""}
@@ -1982,7 +2006,7 @@ V.events=()=>{
     <div class="row"><button class="btn ${g?"on":""}" data-act="rsvp" data-id="${esc(e.id)}">${g?"You're going":"I'm going"}</button>${remBtn(o)}<button class="btn ghost small" data-act="ics" data-k="e:${esc(e.id)}">${ic("cal")} Calendar</button><button class="btn ghost small" data-act="share-occ" data-k="e:${esc(e.id)}" data-d="${e.date}">${ic("share")} Share</button>${editLink("events",e.id)}</div></article>`};
   const rh=S.col.rhythm.slice().sort((a,b)=>(a.freq==="first"?-1:1)-(b.freq==="first"?-1:1)||a.dow-b.dow);
   return `<div class="ph"><h1>Events</h1><p>${W("events")}</p></div>
-  ${up.length?up.map(card).join(""):'<p class="empty">No events coming up yet.</p>'}
+  ${up.length?next(up[0])+(up.length>1?`<h2 class="ios-h">Later</h2><div class="ev-list">${up.slice(1).map(row).join("")}</div>`:""):'<p class="empty">No events coming up yet.</p>'}
   <section class="sect"><div class="st">Every week and month</div><div class="rows">${rh.length?rh.map(r=>`<div class="rw"><div class="r" style="cursor:default"><span class="dt ${r.freq==="first"?"big":""}"><small>${r.freq==="first"?"1st":"Every"}</small><b>${DAYS[r.dow]}</b></span><span style="min-width:0"><h3>${esc(r.title)}</h3><p>${esc(tr(r.time,r.end))}${r.where?" · "+esc(r.where):""}${r.skipFirst?" · not the 1st "+DAYS[r.dow]:""}</p></span>${editLink("rhythm",r.id)}</div>${remBtn({rk:"r:"+r.id,title:r.title})}</div>`).join(""):'<p class="empty">No regular slots yet.</p>'}</div></section>
   ${past.length?`<details class="fold"><summary>Recently (${past.length})${ic("chev",2)}</summary><div class="rows">${past.map(e=>`<div class="r" style="cursor:default"><span class="dt"><small>${MON[pd(e.date).getMonth()]}</small><b>${pd(e.date).getDate()}</b></span><span><h3>${esc(e.title)}</h3><p>${goingIds(e.id).length} went</p></span>${editLink("events",e.id)}</div>`).join("")}</div></details>`:""}`;
 };
@@ -2446,9 +2470,9 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet-root").in
 function detailHTML(){
   const o=S.detail&&findOcc(S.detail.rk,S.detail.date);if(!o)return `<p class="empty">This has been removed.</p><button class="btn quiet" data-act="close">Close</button>`;
   const d=pd(o.date),isE=o.src==="event",g=isE&&going(o.id),rem=!!S.mine.remind[o.rk],ids=isE?goingIds(o.id):[];
-  return `<span class="hint" style="font-weight:700">${DAYL[d.getDay()]} ${d.getDate()} ${MONL[d.getMonth()]}${o.tbc?" · date TBC":""}</span><h2>${esc(o.title)}</h2>
+  return `<div class="det-flyer">${filesHTML(((isE?S.col.events:S.col.rhythm).find(x=>x.id===o.id)||{}).files)}</div>
+  <span class="hint" style="font-weight:700">${DAYL[d.getDay()]} ${d.getDate()} ${MONL[d.getMonth()]}${o.tbc?" · date TBC":""}</span><h2>${esc(o.title)}</h2>
   <p style="margin:0;color:var(--muted)">${esc(tr(o.time,o.end))}${o.where?" · "+esc(o.where):""}</p>${o.desc?`<p style="margin:0;white-space:pre-wrap">${esc(o.desc)}</p>`:""}
-  ${filesHTML(((isE?S.col.events:S.col.rhythm).find(x=>x.id===o.id)||{}).files)}
   ${isE&&ids.length?`<div class="people" data-uids="${ids.join(",")}"><span class="faces"></span><span><span class="names">${ids.length}</span> going</span></div>`:""}
   <div class="row">${isE?`<button class="btn ${g?"on":""}" data-act="rsvp" data-id="${esc(o.id)}">${g?"You're going":"I'm going"}</button>`:""}
    <button class="btn ${isE?"quiet":""} ${!isE&&rem?"on":""}" data-act="remind" data-k="${esc(o.rk)}">${ic("bell",2)} ${rem?"Reminder on":"Remind me"}</button>
