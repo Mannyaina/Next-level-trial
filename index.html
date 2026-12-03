@@ -17,7 +17,7 @@
 <body>
 <script>
 /* Trial: always show the newest version. GitHub lets phones keep a page for 10 minutes, so check for a newer one and refresh. */
-(function(){var V="20261203105545";window.NL_TRIAL_VER=V;
+(function(){var V="20261203113835";window.NL_TRIAL_VER=V;
   function check(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
     if(!t||t===V)return;var k="nl.updatedTo";try{if(sessionStorage.getItem(k)===t)return;sessionStorage.setItem(k,t);sessionStorage.setItem("nl.splash","1")}catch(e){}
     fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}
@@ -346,6 +346,44 @@ html.ios .jw-tools .jw-kb{display:none}
 .jw textarea.jw-grow{padding:4px 0!important;font-size:17px!important}
 .jw-h{display:block;font:800 12px var(--body,inherit);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
 .jw .jw-sec.scr textarea.jw-grow{padding:6px 0 6px 14px!important;box-shadow:inset 3px 0 0 var(--accent)!important;font-style:italic}
+/* ---- Note editor: blocks show as you type ---- */
+:root{--b-gold:#9A6B12;--b-rose:#A24A6E;--b-sage:#2F7D5B;--b-blue:#3E6A99}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--b-gold:#E2C27D;--b-rose:#D9A0B8;--b-sage:#8CC6A4;--b-blue:#8FB0DD}}
+:root:is([data-look="glow"],[data-look="glowb"],[data-look="nl"],[data-look="nlgold"],[data-look="nlpure"],[data-look="bento"]),:root[data-theme="dark"]{--b-gold:#E2C27D;--b-rose:#D9A0B8;--b-sage:#8CC6A4;--b-blue:#8FB0DD}
+.ed{position:relative;outline:none;white-space:pre-wrap;min-height:42vh;padding:6px 0 140px;font:400 17px/1.55 var(--body,inherit);color:var(--ink);caret-color:var(--accent);-webkit-user-select:text;user-select:text;word-wrap:break-word;overflow-wrap:anywhere}
+.ed.ed-empty::before{content:attr(data-ph);position:absolute;top:6px;left:0;color:var(--muted);opacity:.75;pointer-events:none}
+.ed .ln{position:relative;min-height:1.55em;padding:1px 0}
+.ed .ln[data-k="h"]{font:600 23px/1.25 var(--display);letter-spacing:-.01em;margin:12px 0 4px}
+.ed .ln[data-k="dot"]{padding-left:24px}
+.ed .ln[data-k="dot"]::before{content:"";position:absolute;left:7px;top:.72em;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.75}
+.ed .ln[data-k="todo"]{padding:4px 0 4px 36px}
+.ed .ln[data-k="todo"]::before{content:"";position:absolute;left:1px;top:calc(4px + .775em - 11px);width:22px;height:22px;border-radius:50%;box-sizing:border-box;border:1.7px solid color-mix(in srgb,var(--muted) 75%,transparent);cursor:pointer}
+.ed .ln[data-k="todo"][data-done]{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 70%,transparent)}
+.ed .ln[data-k="todo"][data-done]::before{border:0;background:var(--b-sage) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.5 12.5 3.5 3.5 7.5-8'/%3E%3C/svg%3E") center/14px no-repeat}
+.ed .ln:is([data-k="scr"],[data-k="pray"],[data-k="take"]){--c:var(--b-gold);margin:8px 0;padding:28px 14px 11px;border-radius:16px;background:color-mix(in srgb,var(--c) 11%,transparent)}
+.ed .ln[data-k="scr"]{box-shadow:inset 3px 0 0 var(--c);font:italic 400 18.5px/1.45 var(--display)}
+.ed .ln[data-k="pray"]{--c:var(--b-rose)}
+.ed .ln[data-k="take"]{--c:var(--b-blue)}
+.ed .ln:is([data-k="scr"],[data-k="pray"],[data-k="take"])::before{position:absolute;left:14px;top:10px;font:700 10.5px/1 var(--body,inherit);font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--c);pointer-events:none}
+.ed .ln[data-k="scr"]::before{content:"Scripture"}.ed .ln[data-k="pray"]::before{content:"Prayer"}.ed .ln[data-k="take"]::before{content:"Takeaway"}
+.ed .ln[data-k="scr"]+.ln[data-k="scr"],.ed .ln[data-k="pray"]+.ln[data-k="pray"],.ed .ln[data-k="take"]+.ln[data-k="take"]{margin-top:-8px;padding-top:2px;border-top-left-radius:0;border-top-right-radius:0}
+.ed .ln[data-k="scr"]:has(+.ln[data-k="scr"]),.ed .ln[data-k="pray"]:has(+.ln[data-k="pray"]),.ed .ln[data-k="take"]:has(+.ln[data-k="take"]){border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:2px}
+.ed .ln[data-k="scr"]+.ln[data-k="scr"]::before,.ed .ln[data-k="pray"]+.ln[data-k="pray"]::before,.ed .ln[data-k="take"]+.ln[data-k="take"]::before{content:none}
+.ed .ln:is([data-k="scr"],[data-k="pray"],[data-k="take"]):empty::after,.ed .ln:is([data-k="scr"],[data-k="pray"],[data-k="take"]).ln-e::after{content:attr(data-ph);position:absolute;left:14px;top:28px;color:var(--muted);opacity:.7;font-style:normal;font-family:var(--body,inherit);font-size:16px;pointer-events:none}
+.jw .jw-card{margin-bottom:6px}
+/* the icon row that sits on the keyboard */
+.jw-tools.jw-pill .jw-ic{flex:1;display:flex;justify-content:space-around;align-items:center;min-width:0}
+.jw-tools.jw-pill button{min-width:42px;height:42px;border-radius:13px;color:var(--ink);transition:background .15s}
+.jw-tools.jw-pill button svg{width:21px;height:21px}
+.jw-tools.jw-pill .t-todo{color:var(--b-sage)}.jw-tools.jw-pill .t-scr{color:var(--b-gold)}.jw-tools.jw-pill .t-pray{color:var(--b-rose)}.jw-tools.jw-pill .t-take{color:var(--b-blue)}
+.jw-tools.jw-pill button.on{background:color-mix(in srgb,currentColor 17%,transparent)}
+.jw-tools.jw-pill .jw-kb{color:var(--muted)}
+@media (max-width:959px){
+ .jw-tools.jw-pill{left:10px;right:10px;bottom:calc(var(--kb,0px) + 8px);min-height:52px;padding:4px 6px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 94%,transparent);box-shadow:0 12px 28px -12px rgba(0,0,0,.55)}
+ html:not(.kbopen) .jw-tools.jw-pill{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+ html.kbopen .jw-tools.jw-pill{padding-bottom:4px}
+ html:not(.jwtyping) .jw-tools.jw-pill{transform:translateY(calc(100% + 30px))}
+}
 
 .jot-del{color:var(--warn,#B3261E)}
 .ics-done{display:flex;gap:8px;align-items:flex-start;margin:0}.ics-done svg{width:16px;height:16px;flex:none;margin-top:3px;color:var(--good)}
@@ -2116,7 +2154,7 @@ function bentoHome(nu,pushCard,wk,ann){
   const bday=bs?`<a class="bn-t" href="#member-${esc(bs[0])}"><span class="bn-k" style="color:#E2C27D">${bs[1].n===0?"Birthday today":"Birthday "+(bs[1].n===1?"tomorrow":"in "+bs[1].n+" days")}</span><span class="av bn-av" data-uid="${esc(bs[0])}" data-as="img"></span><b class="bn-title" style="font-size:17px" data-uid="${esc(bs[0])}">…</b><span class="bn-link">${bs[1].n===0?"Send love →":"See profile →"}</span></a>`
     :`<a class="bn-t" href="#members"><span class="bn-k">Family</span><div class="bn-title" style="font-size:18px">Meet the family</div><span class="bn-meta">Profiles and birthdays</span></a>`;
   const notes=S.uid?jotAll().sort((a,b)=>(b.upd||b.at||0)-(a.upd||a.at||0)):[];const jn=notes[0];
-  const note=jn?`<a class="bn-t" href="#mynote-${esc(jn.id)}"><div class="bn-row"><span class="bn-k">Your notes</span>${ic("notes")}</div><div class="bn-title" style="font-size:17px">${esc(jn.title||"Untitled")}</div><span class="bn-ex">${esc(String(jn.body||"").replace(/\n/g," ").slice(0,90))}</span></a>`
+  const note=jn?`<a class="bn-t" href="#mynote-${esc(jn.id)}"><div class="bn-row"><span class="bn-k">Your notes</span>${ic("notes")}</div><div class="bn-title" style="font-size:17px">${esc(jn.title||"Untitled")}</div><span class="bn-ex">${esc(jotPlain(jn.body).replace(/\n/g," ").slice(0,90))}</span></a>`
     :`<button class="bn-t" data-act="jotnew" style="text-align:left;border:0;font:inherit"><span class="bn-k">Your notes</span><div class="bn-title" style="font-size:17px">Start a note</div><span class="bn-ex">Sermon thoughts, prayers, ideas. Only you can see them.</span></button>`;
   const peers=[...new Set((S.peers||[]).map(p=>p.by).filter(Boolean))];
   const here=`<a class="bn-t bn-here" href="#members"><span class="bn-k">Here now</span>${peers.length?`<div class="people" data-uids="${peers.join(",")}" style="display:block"><span class="faces"></span><span class="names"></span></div>`:`<div class="bn-title" style="font-size:17px">Just you</div><span class="bn-meta">Others show up when they open the app</span>`}</a>`;
@@ -2306,7 +2344,7 @@ function todayIso(){const d=new Date();return d.getFullYear()+"-"+String(d.getMo
 function jotNew(kind,sess){const id="j"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const n=sess?S.col.notes.find(x=>x.id===sess):null;
   S.mine.book=S.mine.book||{};S.mine.book[id]={id,kind:kind||"thought",title:n?n.title:"",body:"",sess:sess||"",date:n&&n.date||todayIso(),at:Date.now(),upd:Date.now(),answered:false};saveMine(true);return id}
 function jotCard(e){const k=e.kind;const col=k==="sermon"?"var(--c-nl)":k==="prayer"?"var(--c-bd)":"var(--muted)";
-  const lines=String(e.body||"").split("\n").map(x=>x.trim()).filter(Boolean);const head=e.title||(lines[0]||"").slice(0,70);const prev=(e.title?lines:lines.slice(1)).join(" ").slice(0,140);
+  const lines=jotPlain(e.body).split("\n").map(x=>x.trim()).filter(Boolean);const head=e.title||(lines[0]||"").slice(0,70);const prev=(e.title?lines:lines.slice(1)).join(" ").slice(0,140);
   return `<a class="jot" href="#mynote-${esc(e.id)}" data-text="${esc(((e.title||"")+" "+(e.body||"")+" "+(e.series||"")).toLowerCase())}" data-kind="${esc(k)}">
    <span class="jot-k" style="color:${col}">${esc(jotLabel(e).toUpperCase())}${k==="prayer"&&e.answered?`<b class="jot-ans">Answered</b>`:""}</span>
    <h3>${esc(head||"Untitled")}</h3>${prev?`<p>${esc(prev)}</p>`:""}</a>`}
@@ -2314,7 +2352,8 @@ const DAYS_LONG=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Sa
 const JOT_FOLDERS=[["all","All notes"],["sermon","Sermon notes"],["thought","Thoughts"],["prayer","Prayers"],["answered","Answered prayers"]];
 const jotIn=(e,k)=>k==="all"||(k==="answered"?(e.kind==="prayer"&&e.answered):e.kind===k);
 const JW_HEADS=["what stood out","scripture","this week i will","prayer"];
-function jotRow(e){const lines=String(e.body||"").split("\n").map(x=>x.trim()).filter(x=>x&&!JW_HEADS.includes(x.replace(/:$/,"").toLowerCase()));const head=e.title||lines[0]||"New note";const rest=(e.title?lines:lines.slice(1)).join(" ");
+function jotPlain(b){return String(b||"").split("\n").map(l=>l.replace(/^([☐✓✗•]\s?|##\s+|(Scripture|Prayer|Takeaway):\s?)/i,"")).join("\n")}
+function jotRow(e){const lines=jotPlain(e.body).split("\n").map(x=>x.trim()).filter(x=>x&&!JW_HEADS.includes(x.replace(/:$/,"").toLowerCase()));const head=e.title||lines[0]||"New note";const rest=(e.title?lines:lines.slice(1)).join(" ");
   const when=e.date?(()=>{const d=pd(e.date),t=today(),diff=Math.round((t-d)/864e5);return diff===0?"Today":diff===1?"Yesterday":diff>0&&diff<7?DAYS_LONG[d.getDay()]:d.getDate()+" "+MON[d.getMonth()]})():"";
   return `<div class="sw"><button class="sw-del" data-act="jotswdel" data-id="${esc(e.id)}" tabindex="-1">${e.virtual?"Clear":"Delete"}</button><a class="ios-r" href="#mynote-${esc(e.id)}" data-text="${esc(((e.title||"")+" "+(e.body||"")+" "+(e.series||"")).toLowerCase())}"><span class="ios-t"><b>${esc(head)}</b><span><em>${esc(when)}</em>${esc(rest||(e.kind==="prayer"&&e.answered?"Answered":"No additional text"))}</span></span></a></div>`}
 V.mynotes=()=>{
@@ -2328,7 +2367,7 @@ V.mynotes=()=>{
       return `<a class="nb-f" href="#mynotes-${k}" style="--c:${col}"><span class="nb-top"><span class="nb-ic">${ic(icn,2)}</span><b class="nb-n">${inF.length}</b></span><b class="nb-l">${l}</b><span class="nb-s">${inF[0]?esc(inF[0].title||"Untitled"):"Nothing yet"}</span></a>`}).join("");
     return `<div class="ph jot-h"><h1>Notes</h1><span class="jot-lock">${ic("lock",2)}Only you</span></div>
     <label class="ios-search">${ic("search",2.4)}<input id="jot-q" type="search" placeholder="Search your notes" aria-label="Search your notes" autocomplete="off"></label>
-    <div id="jot-browse">${last?`<a class="nb-last" href="#mynote-${esc(last.id)}"><span class="nb-row"><span class="bn-k" style="color:var(--accent)">Carry on writing</span><span class="nb-ago">${ago(last.upd||last.at)}</span></span><b class="nb-t">${esc(last.title||"Untitled")}</b><span class="nb-ex">${esc(String(last.body||"").replace(/\n/g," ").slice(0,120))}</span></a>`:""}
+    <div id="jot-browse">${last?`<a class="nb-last" href="#mynote-${esc(last.id)}"><span class="nb-row"><span class="bn-k" style="color:var(--accent)">Carry on writing</span><span class="nb-ago">${ago(last.upd||last.at)}</span></span><b class="nb-t">${esc(last.title||"Untitled")}</b><span class="nb-ex">${esc(jotPlain(last.body).replace(/\n/g," ").slice(0,120))}</span></a>`:""}
      <div class="nb-grid">${tiles}</div><a class="nb-all" href="#mynotes-all">All notes<span>${all.length}</span>${ic("chev",2)}</a></div>
     <div id="jot-results" hidden><span class="ios-h">Results</span><div class="ios-g">${all.map(jotRow).join("")}</div><p class="empty" id="jot-none" hidden>No notes match that.</p></div>
     <button class="jot-fab nb-fab" data-act="jotnew" data-k="thought" aria-label="New note">${ic("quill",2.2)}</button>`;
@@ -2376,7 +2415,90 @@ function jwJoin(o){const parts=[];JW_SECS.forEach(([k,l])=>{const t=String(o[k]|
 const JW_IC={check:'<circle cx="5" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><path d="M10 7h10M10 17h10"/>',dot:'<circle cx="5" cy="6" r="1.2" fill="currentColor"/><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="5" cy="18" r="1.2" fill="currentColor"/><path d="M10 6h10M10 12h10M10 18h10"/>',
   scr:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M12 7v6M9 10h6"/>',pray:'<path d="M12 21V9l-3-6-1 7-3 4v4l3 2"/><path d="M12 21V9l3-6 1 7 3 4v4l-3 2"/>',
   take:'<path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',kb:'<rect x="3" y="5" width="18" height="11" rx="2"/><path d="M7 9h.01M11 9h.01M15 9h.01M8 13h8"/><path d="m9 19 3 2 3-2"/>'};
+JW_IC.aa='<path d="M3 19 8 6l5 13M5 14h6"/><path d="M15 12.5a2.5 2.5 0 1 1 5 0V19M20 15.5h-3a2 2 0 1 0 0 4h3"/>';JW_IC.tick='<rect x="4" y="4" width="16" height="16" rx="5"/><path d="m8.5 12 2.5 2.5 4.5-5"/>';JW_IC.book='<path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5"/><path d="M12 6c2-1.5 5-2 8-1.5V19c-3-.5-6 0-8 1.5"/><path d="M12 6v14.5"/>';
 const jwI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${JW_IC[k]}</svg>`;
+/* ---------- Note editor: each line is a block (text, heading, bullet, to-do, scripture, prayer, takeaway).
+   Saved as plain text so nothing is lost: "☐ / ✓" to-dos, "• " bullets, "## " headings, "Scripture: ", "Prayer: ", "Takeaway: ". ---------- */
+const JW_TOOLS=[["h","aa","Heading"],["todo","tick","Checklist"],["dot","dot","Bullets"],["scr","book","Scripture"],["pray","pray","Prayer"],["take","take","Takeaway"]];
+const ED_PRE={h:"## ",dot:"• ",scr:"Scripture: ",pray:"Prayer: ",take:"Takeaway: "};
+const ED_PH={scr:"Write the verse, then the reference",pray:"Write your prayer…",take:"What will you take away?"};
+function edParse(l){let m;
+  if((m=/^([☐✓✗])\s?(.*)$/.exec(l)))return {k:"todo",t:m[2],done:m[1]!=="☐"};
+  if((m=/^•\s?(.*)$/.exec(l)))return {k:"dot",t:m[1]};
+  if((m=/^##\s+(.*)$/.exec(l)))return {k:"h",t:m[1]};
+  if((m=/^(Scripture|Prayer|Takeaway):\s?(.*)$/i.exec(l)))return {k:{scripture:"scr",prayer:"pray",takeaway:"take"}[m[1].toLowerCase()],t:m[2]};
+  return {k:"",t:l}}
+function jwLines(body,kind){const raw=String(body||"").split("\n");
+  /* older sermon notes were saved in sections; turn them into blocks */
+  if(kind==="sermon"&&raw.some(l=>JW_SECS.some(x=>x[1].toLowerCase()===l.trim().replace(/:$/,"").toLowerCase()))){const p=jwParse(body),out=[];
+    p.stood.forEach(l=>out.push(edParse(l)));
+    p.scr.filter(l=>l.trim()).forEach(l=>out.push({k:"scr",t:l}));
+    p.todo.filter(l=>l.trim()).forEach(l=>{const q=edParse(l);out.push(q.k==="todo"?q:{k:"todo",t:l.replace(/^[-*•]\s*/,"")})});
+    p.pray.filter(l=>l.trim()).forEach(l=>out.push({k:"pray",t:l.replace(/^Prayer:\s?/i,"")}));
+    while(out.length>1&&!out[0].k&&!out[0].t.trim())out.shift();
+    return out.length?out:[{k:"",t:""}]}
+  return raw.map(edParse)}
+function edLnHTML(b){return `<div class="ln${b.t?"":" ln-e"}"${b.k?` data-k="${b.k}"`:""}${b.done?" data-done":""}${ED_PH[b.k]?` data-ph="${ED_PH[b.k]}"`:""}>${b.t?esc(b.t):"<br>"}</div>`}
+function edHTML(lines){return (lines.length?lines:[{k:"",t:""}]).map(edLnHTML).join("")}
+function edMk(b){const t=document.createElement("template");t.innerHTML=edLnHTML(b);return t.content.firstChild}
+function edText(ln){return ln.textContent.replace(/ /g," ").replace(/​/g,"")}
+function edSer(ed){return [...ed.children].map(ln=>{const k=ln.dataset.k||"",t=edText(ln);return k==="todo"?(ln.hasAttribute("data-done")?"✓ ":"☐ ")+t:(ED_PRE[k]||"")+t}).join("\n").replace(/\s+$/,"")}
+function edLine(ed,n){while(n&&n.parentNode!==ed)n=n.parentNode;return n&&n.parentNode===ed?n:null}
+function edOff(ln){const sel=getSelection();if(!sel.rangeCount)return 0;const r=document.createRange();r.selectNodeContents(ln);try{r.setEnd(sel.anchorNode,sel.anchorOffset)}catch(err){return 0}return r.toString().replace(/​/g,"").length}
+function edCaret(ln,off){const sel=getSelection(),r=document.createRange();let n=off;const w=document.createTreeWalker(ln,NodeFilter.SHOW_TEXT);let t;
+  while((t=w.nextNode())){if(n<=t.length){r.setStart(t,n);r.collapse(true);sel.removeAllRanges();sel.addRange(r);return}n-=t.length}
+  r.selectNodeContents(ln);r.collapse(false);sel.removeAllRanges();sel.addRange(r)}
+function edSetText(ln,t){ln.textContent=t;if(!t)ln.innerHTML="<br>";ln.classList.toggle("ln-e",!t)}
+function edSetKind(ln,k,done){if(k)ln.dataset.k=k;else delete ln.dataset.k;if(done)ln.setAttribute("data-done","");else ln.removeAttribute("data-done");if(ED_PH[k])ln.dataset.ph=ED_PH[k];else delete ln.dataset.ph}
+/* keep the editor as a clean list of lines (the browser sometimes adds stray bits) */
+function edNorm(ed){let fixed=false;const kids=[...ed.childNodes];let cur=null;
+  kids.forEach(n=>{if(n.nodeType===1&&n.tagName==="DIV"&&n.classList.contains("ln")){cur=null;
+      if([...n.children].some(c=>c.tagName!=="BR")){const ln=edLine(ed,getSelection().anchorNode),off=ln===n?edOff(n):-1;const parts=n.innerText.replace(/ /g," ").split("\n");if(parts.length>1&&parts[parts.length-1]==="")parts.pop();
+        edSetText(n,parts[0]||"");let last=n;parts.slice(1).forEach(t=>{const m=edMk({k:"",t});last.after(m);last=m});if(off>=0)edCaret(n,off);fixed=true}
+      else n.classList.toggle("ln-e",!edText(n));return}
+    if(n.nodeType===3&&!n.textContent.trim()&&!cur){n.remove();return}
+    if(!cur){cur=edMk({k:"",t:""});cur.innerHTML="";n.before(cur)}cur.append(n);fixed=true});
+  if(!ed.children.length){ed.innerHTML=edHTML([]);fixed=true}
+  ed.classList.toggle("ed-empty",ed.children.length===1&&!edText(ed.children[0])&&!ed.children[0].dataset.k);return fixed}
+function edSave(ed){ed=ed||$("#jot-ed");if(!ed)return;const e2=jotGet(S.jotId);if(!e2)return;const v=edSer(ed).slice(0,20000);
+  if(e2.virtual){S.mine.notes=S.mine.notes||{};S.mine.notes[e2.sess]=v}else{const b=S.mine.book[e2.id];if(!b)return;b.body=v;b.upd=Date.now()}
+  saveMine();const sv=$("#jot-saved");if(sv){sv.textContent="Saving…";clearTimeout(window.__jotT);window.__jotT=setTimeout(()=>{if(sv.isConnected)sv.innerHTML=ic("lock",2)+" Saved · only you"},900)}}
+function edTools(){const ed=$("#jot-ed");if(!ed)return;const sel=getSelection();const ln=sel.rangeCount&&ed.contains(sel.anchorNode)?edLine(ed,sel.anchorNode):null;const k=ln?ln.dataset.k||"":"";
+  document.querySelectorAll(".jw-pill [data-act=jwk]").forEach(b=>b.classList.toggle("on",!!k&&b.dataset.k===k))}
+function edEnd(ed){const ln=ed.lastElementChild;ed.focus();if(ln)edCaret(ln,edText(ln).length)}
+/* Enter: carry the block on (to-dos, bullets, prayers…). Enter on an empty one turns it back into plain text. */
+function edEnter(ed){const sel=getSelection();if(!sel.rangeCount)return;if(!sel.isCollapsed){sel.getRangeAt(0).deleteContents();edNorm(ed)}
+  const ln=edLine(ed,sel.anchorNode);if(!ln)return;const off=edOff(ln),t=edText(ln),k=ln.dataset.k||"",before=t.slice(0,off),after=t.slice(off);
+  if(k&&!t.trim()){edSetKind(ln,"");edSetText(ln,"");edCaret(ln,0);return}
+  let nk=k==="h"?"":k,pre="";
+  if(!k){const r=listNext(before);if(r){if(r.empty&&!after.trim()){edSetText(ln,"");edCaret(ln,0);return}pre=r.next}}
+  edSetText(ln,before);const n=edMk({k:nk,t:pre+after});ln.after(n);edCaret(n,pre.length);
+  const sc=n.getBoundingClientRect(),kb=parseInt(getComputedStyle(document.documentElement).getPropertyValue("--kb"))||0;if(sc.bottom>innerHeight-kb-80)n.scrollIntoView({block:"center"})}
+/* Backspace at the start of a block turns it back into text; at the start of a plain line joins it to the line above */
+function edBack(ed){const sel=getSelection();if(!sel.rangeCount||!sel.isCollapsed)return false;const ln=edLine(ed,sel.anchorNode);if(!ln||edOff(ln)!==0)return false;
+  if(ln.dataset.k){edSetKind(ln,"");edCaret(ln,0);return true}
+  const pv=ln.previousElementSibling;if(!pv)return true;const pt=edText(pv),t=edText(ln);edSetText(pv,pt+t);ln.remove();edCaret(pv,pt.length);return true}
+function edPaste(ed,text){const sel=getSelection();if(!sel.rangeCount)return;if(!sel.isCollapsed){sel.getRangeAt(0).deleteContents();edNorm(ed)}
+  const ln=edLine(ed,sel.anchorNode);if(!ln)return;const off=edOff(ln),t=edText(ln),parts=String(text).replace(/\r\n?/g,"\n").split("\n");
+  if(parts.length===1){edSetText(ln,t.slice(0,off)+parts[0]+t.slice(off));edCaret(ln,off+parts[0].length);return}
+  const tail=t.slice(off);edSetText(ln,t.slice(0,off)+parts[0]);let last=ln;
+  parts.slice(1).forEach((l,i)=>{const b=edParse(l);if(i===parts.length-2){b.t+=tail}const m=edMk(b);last.after(m);last=m});
+  edCaret(last,edText(last).length-tail.length)}
+function edToggle(k){const ed=$("#jot-ed");if(!ed)return;const sel=getSelection();let ln=sel.rangeCount&&ed.contains(sel.anchorNode)?edLine(ed,sel.anchorNode):null;
+  if(!ln){ln=ed.lastElementChild;if(ln&&(ln.dataset.k||edText(ln))){const n=edMk({k:"",t:""});ln.after(n);ln=n}}if(!ln)return;
+  const off=ln.contains(sel.anchorNode)?edOff(ln):edText(ln).length;edSetKind(ln,ln.dataset.k===k?"":k);ed.focus();edCaret(ln,off);edNorm(ed);edSave(ed);edTools()}
+document.addEventListener("keydown",e=>{if(e.target.id!=="jot-title"||e.key!=="Enter"||e.isComposing)return;const ed=$("#jot-ed");if(!ed)return;e.preventDefault();ed.focus();const f=ed.firstElementChild;if(f)edCaret(f,0)});
+document.addEventListener("beforeinput",e=>{const ed=e.target.closest&&e.target.closest("#jot-ed");if(!ed)return;const t=e.inputType;
+  if(t==="insertParagraph"||t==="insertLineBreak"){e.preventDefault();edEnter(ed);edNorm(ed);edSave(ed);edTools();return}
+  if(t==="deleteContentBackward"){if(edBack(ed)){e.preventDefault();edNorm(ed);edSave(ed);edTools()}return}
+  if(t==="insertFromPaste"||t==="insertFromDrop"){const tx=(e.dataTransfer&&e.dataTransfer.getData("text/plain"))||"";if(!tx)return;e.preventDefault();edPaste(ed,tx);edNorm(ed);edSave(ed);return}
+  if(/^format/.test(t))e.preventDefault()});
+document.addEventListener("paste",e=>{const ed=e.target.closest&&e.target.closest("#jot-ed");if(!ed)return;e.preventDefault();const tx=(e.clipboardData&&e.clipboardData.getData("text/plain"))||"";if(tx){edPaste(ed,tx);edNorm(ed);edSave(ed)}});
+document.addEventListener("input",e=>{const ed=e.target.closest&&e.target.closest("#jot-ed");if(!ed)return;edNorm(ed);edSave(ed);edTools()});
+document.addEventListener("selectionchange",()=>{if(S.route==="mynote")edTools()});
+/* Tap the circle to tick a to-do */
+document.addEventListener("pointerdown",e=>{const ln=e.target.closest&&e.target.closest('#jot-ed .ln[data-k="todo"]');if(!ln)return;const r=ln.getBoundingClientRect();if(e.clientX-r.left>30)return;
+  e.preventDefault();if(ln.hasAttribute("data-done"))ln.removeAttribute("data-done");else ln.setAttribute("data-done","");edSave();if(navigator.vibrate)try{navigator.vibrate(8)}catch(err){}});
 V.mynote=()=>{
   const e=jotGet(S.jotId);
   const backTo=S.jotFolder?"#mynotes-"+S.jotFolder:"#mynotes",backLab=S.jotFolder?((JOT_FOLDERS.find(x=>x[0]===S.jotFolder)||["","Notes"])[1]):"Notes";
@@ -2391,23 +2513,17 @@ V.mynote=()=>{
   <div class="jw-meta">${esc(when)}${kindTag}</div>`;
   const title=e.virtual?`<h1 class="jot-title jot-title-ro">${esc(e.title)}</h1>`:`<input id="jot-title" class="jot-title" value="${esc(e.title||"")}" placeholder="Title" aria-label="Title" maxlength="120" autocomplete="off">`;
   const del="";
+  const tools=`<div class="jw-tools jw-pill" role="toolbar" aria-label="Add to note"><div class="jw-ic">${JW_TOOLS.map(([k,i,l])=>`<button class="t-${k}" data-act="jwk" data-k="${k}" aria-label="${l}" title="${l}">${jwI(i)}</button>`).join("")}</div><button class="jw-kb" data-act="jwkb" aria-label="Hide keyboard">${jwI("kb")}</button></div>`;
+  let top="";
   if(e.kind==="sermon"){
-    const p=jwParse(e.body),shown=k=>k==="stood"||!jwEmpty(p[k])||S.jwOpen[k];
-    const card=sessN?`<a class="jw-card" href="#notes-${esc(sessN.id)}"><span class="jw-cover">${esc(String(sessN.title||"").split(/\s+/).slice(0,3).join(" "))}</span><span class="t"><b>${esc(sessN.title)}</b><small>${esc([sessN.series&&sessN.series!=="Sermons"?sessN.series:"",sessN.date?DAYS[pd(sessN.date).getDay()]+" "+pd(sessN.date).getDate()+" "+MON[pd(sessN.date).getMonth()]:""].filter(Boolean).join(" · ")||"Open the sermon")}</small></span>${sessN.scripture?`<span class="jw-ref">${esc(sessN.scripture)}</span>`:""}</a>`
+    top=sessN?`<a class="jw-card" href="#notes-${esc(sessN.id)}"><span class="jw-cover">${esc(String(sessN.title||"").split(/\s+/).slice(0,3).join(" "))}</span><span class="t"><b>${esc(sessN.title)}</b><small>${esc([sessN.series&&sessN.series!=="Sermons"?sessN.series:"",sessN.date?DAYS[pd(sessN.date).getDay()]+" "+pd(sessN.date).getDate()+" "+MON[pd(sessN.date).getMonth()]:""].filter(Boolean).join(" · ")||"Open the sermon")}</small></span>${sessN.scripture?`<span class="jw-ref">${esc(sessN.scripture)}</span>`:""}</a>`
       :(!e.virtual?`<label class="jw-link f" for="jot-sess">Which message?<select id="jot-sess"><option value="">Not linked</option>${sessions.map(n=>`<option value="${esc(n.id)}">${esc(n.title)}${n.date?" · "+pd(n.date).getDate()+" "+MON[pd(n.date).getMonth()]:""}</option>`).join("")}</select></label>`:"");
-    const ph={stood:"What stood out to you?",scr:sessN&&sessN.scripture?sessN.scripture+": write the verse, or what it says to you":"Write the verse, or what it says to you",todo:"☐ One thing I'll do",pray:"Tap to write a prayer…"};
-    const secs=JW_SECS.filter(([k])=>shown(k)).map(([k,l])=>`<div class="jw-sec ${k}"><span class="jw-h">${l}</span><textarea class="jw-grow jw-s" data-sec="${k}" rows="1" placeholder="${esc(ph[k])}" aria-label="${l}">${esc(p[k])}</textarea></div>`).join("");
-    const adds=JW_SECS.filter(([k])=>!shown(k)).map(([k,l])=>`<button data-act="jwsec" data-k="${k}">+ ${k==="todo"?"To do":l}</button>`).join("");
-    return `<div class="jw">${bar}${card}${title}${secs}${del}
-    <div class="jw-tools" role="toolbar" aria-label="Add to note"><div class="jw-chips">${adds}<button data-act="jwins" data-k="check">${jwI("check")}Checklist</button><button data-act="jwins" data-k="dot">${jwI("dot")}Bullets</button></div><button class="jw-kb" data-act="jwkb" aria-label="Hide keyboard">${jwI("kb")}</button></div></div>`;
   }
-  return `<div class="jw">${bar}${title}
-  <textarea id="jot-body" class="jw-grow jw-main" rows="6" placeholder="${e.kind==="prayer"?"Talk to God…":"Write anything…"}" aria-label="Note">${esc(e.body||"")}</textarea>
-  ${e.kind==="prayer"?`<div class="jw-extra"><button class="btn ghost small" data-act="jotans" aria-pressed="${!!e.answered}">${e.answered?"✓ Answered":"Mark as answered"}</button><button class="btn ghost small" data-act="jotshare">Send to the prayer team</button></div>`:""}
-  ${del}
-  <div class="jw-tools" role="toolbar" aria-label="Add to note">
-   <div class="jw-chips"><button data-act="jwins" data-k="check">${jwI("check")}Checklist</button><button data-act="jwins" data-k="dot">${jwI("dot")}Bullets</button><button data-act="jwins" data-k="scr">${jwI("scr")}Scripture</button><button data-act="jwins" data-k="pray">${jwI("pray")}Prayer</button><button data-act="jwins" data-k="take">${jwI("take")}Takeaway</button></div>
-   <button class="jw-kb" data-act="jwkb" aria-label="Hide keyboard">${jwI("kb")}</button></div></div>`;
+  const ph=e.kind==="sermon"?"What stood out to you?":e.kind==="prayer"?"Talk to God…":"Write anything…";
+  const extra=e.kind==="prayer"?`<div class="jw-extra"><button class="btn ghost small" data-act="jotans" aria-pressed="${!!e.answered}">${e.answered?"✓ Answered":"Mark as answered"}</button><button class="btn ghost small" data-act="jotshare">Send to the prayer team</button></div>`:"";
+  return `<div class="jw">${bar}${e.kind==="sermon"?top+title:title}
+  <div id="jot-ed" class="ed${String(e.body||"").trim()?"":" ed-empty"}" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" spellcheck="true" autocapitalize="sentences" data-ph="${esc(ph)}">${edHTML(jwLines(e.body,e.kind))}</div>
+  ${extra}${tools}</div>`;
 };
 /* ---------- Manage: one place for leaders to change, hide or delete anything ---------- */
 const WORDING=[["opps","Opportunities","Join a team through the Pathway to Service: meet the department, serve alongside them, then join fully."],
@@ -2861,7 +2977,7 @@ function render(force){
 function setHTML(el,html){if(!el||el.__h===html)return false;el.innerHTML=html;el.__h=html;return true}
 function doRender(force){
   const ae=document.activeElement;
-  if(!force&&ae&&ae.closest&&ae.closest("#view")&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT")){pendingRender=true;renderNav();refreshDetail();return}
+  if(!force&&ae&&ae.closest&&ae.closest("#view")&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT"||ae.isContentEditable)){pendingRender=true;renderNav();refreshDetail();return}
   pendingRender=false;renderNav();refreshDetail();updateBell();document.documentElement.classList.toggle("writing",S.route==="mynote");document.documentElement.classList.toggle("mgr",S.route==="manage");
   const v=$("#view");
   if(!S.ready){if(S.offline)setHTML(v,`<div class="hero"><span class="k">Welcome</span><h2>Sign in to see Next Level</h2><span class="meta">The calendar, news and notes load live once you're signed in to claude.ai with access to this page.</span></div>`+V.about());return}
@@ -2872,7 +2988,7 @@ function doRender(force){
   if(S.route==="home"&&S.me&&S.me.name){const h=$("#hello-name");if(h)h.textContent=", "+S.me.name.split(" ")[0]}
   renderSide();autoBirthdays();
 }
-document.addEventListener("focusout",()=>setTimeout(()=>{if(pendingRender){const ae=document.activeElement;if(!(ae&&ae.closest&&ae.closest("#view")&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT")))render()}},50));
+document.addEventListener("focusout",()=>setTimeout(()=>{if(pendingRender){const ae=document.activeElement;if(!(ae&&ae.closest&&ae.closest("#view")&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT"||ae.isContentEditable)))render()}},50));
 
 /* ---------- actions ---------- */
 document.addEventListener("click",e=>{const p=e.target.closest("p.clamp:not(.open)");if(!p)return;const b=p.nextElementSibling;if(b&&b.classList.contains("more")&&!b.hidden)b.click()});
@@ -2912,9 +3028,10 @@ document.addEventListener("click",async e=>{
     if(e2.virtual)delete S.mine.notes[e2.sess];else delete S.mine.book[e2.id];saveMine(true);render(true);
     const t=$("#toast");t.innerHTML="";t.append(e2.virtual?"Notes cleared":"Note deleted");const u=document.createElement("button");u.className="undo";u.textContent="Undo";
     u.onclick=()=>{if(was.v)S.mine.notes[was.sess]=was.txt;else S.mine.book[was.e.id]=was.e;saveMine(true);render(true);t.classList.remove("show")};t.append(u);t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),5000);return}
-  if(a==="jwdone"){const ae=document.activeElement;if(ae&&/^(TEXTAREA|INPUT)$/.test(ae.tagName)&&ae.closest(".jw")){ae.blur();return}location.hash=d.to.slice(1);return}
+  if(a==="jwdone"){const ae=document.activeElement;if(ae&&(/^(TEXTAREA|INPUT)$/.test(ae.tagName)||ae.isContentEditable)&&ae.closest(".jw")){ae.blur();return}location.hash=d.to.slice(1);return}
   if(a==="jwkb"){const ae=document.activeElement;if(ae&&ae.blur)ae.blur();return}
   if(a==="jwsec"){S.jwOpen[d.k]=true;render(true);{const t=document.querySelector('.jw-s[data-sec="'+d.k+'"]');if(!t)return;if(d.k==="todo"&&!t.value){t.value="☐ ";t.dispatchEvent(new Event("input",{bubbles:true}))}t.focus();try{t.setSelectionRange(t.value.length,t.value.length)}catch(err){}jwGrow()}return}
+  if(a==="jwk"){edToggle(d.k);return}
   if(a==="jwins"){let ta=S.jwLast&&S.jwLast.isConnected?S.jwLast:($("#jot-body")||document.querySelector(".jw-s"));if(!ta)return;const ins={check:"☐ ",dot:"• ",scr:"Scripture: ",pray:"Prayer: ",take:"Takeaway: "}[d.k]||"";
     const p=ta.selectionStart!=null&&document.activeElement===ta?ta.selectionStart:ta.value.length;const before=ta.value.slice(0,p),pre=before&&!before.endsWith("\n")?"\n":"";
     ta.value=before+pre+ins+ta.value.slice(p);const c=p+pre.length+ins.length;ta.focus();try{ta.setSelectionRange(c,c)}catch(err){}ta.dispatchEvent(new Event("input",{bubbles:true}));return}
@@ -3001,11 +3118,11 @@ document.addEventListener("submit",async e=>{if(e.target.id!=="pp-add")return;e.
 document.addEventListener("change",e=>{const id=e.target.id;
   if(id==="jot-kindsel"){const b=(S.mine.book||{})[S.jotId];if(!b)return;b.kind=e.target.value;b.upd=Date.now();saveMine();render(true);return}});
 function jwGrow(t){(t?[t]:document.querySelectorAll(".jw-grow")).forEach(x=>{x.style.height="auto";x.style.height=Math.max(x.scrollHeight,28)+"px"})}
-document.addEventListener("focusin",e=>{if(e.target.classList&&e.target.classList.contains("jw-grow"))S.jwLast=e.target;if(e.target.closest&&e.target.closest(".jw")&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))document.documentElement.classList.add("jwtyping")});
-document.addEventListener("focusout",()=>setTimeout(()=>{const ae=document.activeElement;if(!(ae&&ae.closest&&ae.closest(".jw")&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)))document.documentElement.classList.remove("jwtyping")},60));
+document.addEventListener("focusin",e=>{if(e.target.classList&&e.target.classList.contains("jw-grow"))S.jwLast=e.target;if(e.target.closest&&e.target.closest(".jw")&&(/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||e.target.isContentEditable))document.documentElement.classList.add("jwtyping")});
+document.addEventListener("focusout",()=>setTimeout(()=>{const ae=document.activeElement;if(!(ae&&ae.closest&&ae.closest(".jw")&&(/^(INPUT|TEXTAREA)$/.test(ae.tagName)||ae.isContentEditable)))document.documentElement.classList.remove("jwtyping")},60));
 if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");
 /* Tap anywhere on the empty page under a note to carry on writing at the end */
-document.addEventListener("click",e=>{if(S.route!=="mynote"||!e.target.closest("main")||e.target.closest("input,textarea,button,a,select,label,.jw-tools,.jw-card,.jw-bar"))return;const b=$("#jot-body")||[...document.querySelectorAll(".jw .jw-s")].pop();if(!b)return;b.focus();try{b.setSelectionRange(b.value.length,b.value.length)}catch(err){}});
+document.addEventListener("click",e=>{if(S.route!=="mynote"||!e.target.closest("main")||e.target.closest("input,textarea,button,a,select,label,.jw-tools,.jw-card,.jw-bar,#jot-ed .ln"))return;{const ed=$("#jot-ed");if(ed){edEnd(ed);return}}const b=$("#jot-body")||[...document.querySelectorAll(".jw .jw-s")].pop();if(!b)return;b.focus();try{b.setSelectionRange(b.value.length,b.value.length)}catch(err){}});
 document.addEventListener("pointerdown",e=>{if(e.target.closest(".jw-tools button"))e.preventDefault()});
 /* Tap the box at the start of a checklist line to tick it */
 document.addEventListener("click",e=>{const ta=e.target;if(!ta.classList||!ta.classList.contains("jw-grow")||ta.selectionStart!==ta.selectionEnd)return;const v=ta.value,p=ta.selectionStart,ls=v.lastIndexOf("\n",p-1)+1;
@@ -3023,7 +3140,7 @@ document.addEventListener("click",e=>{const ta=e.target;if(!ta.classList||!ta.cl
   document.addEventListener("click",e=>{const s=e.target.closest(".sw");if(s&&s.classList.contains("open")&&!e.target.closest(".sw-del,.sw-hide")){e.preventDefault();e.stopPropagation();close()}},true);
 })();
 /* Open a note with the cursor already in place (iPhone only shows the keyboard when this happens inside the tap) */
-function jwFocus(){const t=$("#jot-title"),body=$("#jot-body")||document.querySelector(".jw-s");const el=t&&!t.value.trim()?t:(body||t);if(!el)return;el.focus();try{const n=el.value.length;el.setSelectionRange(n,n)}catch(err){}}
+function jwFocus(){const t=$("#jot-title"),ed=$("#jot-ed");if(ed){if(t&&!t.value.trim()){t.focus();return}edEnd(ed);return}const body=$("#jot-body")||document.querySelector(".jw-s");const el=t&&!t.value.trim()?t:(body||t);if(!el)return;el.focus();try{const n=el.value.length;el.setSelectionRange(n,n)}catch(err){}}
 document.addEventListener("click",e=>{const a=e.target.closest('a.ios-r[href^="#mynote-"]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey)return;e.preventDefault();
   history.pushState(null,"",a.getAttribute("href"));readRoute();render(true);toTop();jwFocus()});
 /* Keep the note toolbar sitting on top of the keyboard */
