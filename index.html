@@ -17,7 +17,7 @@
 <body>
 <script>
 /* Trial: always show the newest version. GitHub lets phones keep a page for 10 minutes, so check for a newer one and refresh. */
-(function(){var V="20261203100818";window.NL_TRIAL_VER=V;
+(function(){var V="20261203101322";window.NL_TRIAL_VER=V;
   function check(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
     if(!t||t===V)return;var k="nl.updatedTo";try{if(sessionStorage.getItem(k)===t)return;sessionStorage.setItem(k,t);sessionStorage.setItem("nl.splash","1")}catch(e){}
     fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}
@@ -2106,8 +2106,8 @@ function bentoHome(nu,pushCard,wk,ann){
   const peers=[...new Set((S.peers||[]).map(p=>p.by).filter(Boolean))];
   const here=`<a class="bn-t bn-here" href="#members"><span class="bn-k">Here now</span>${peers.length?`<div class="people" data-uids="${peers.join(",")}" style="display:block"><span class="faces"></span><span class="names"></span></div>`:`<div class="bn-title" style="font-size:17px">Just you</div><span class="bn-meta">Others show up when they open the app</span>`}</a>`;
   return `<div class="ph"><h1>${title}</h1></div>${pushCard}<div class="bn">${hero}${word}${bday}${note}${here}</div>
-  ${wk.length?`<section class="sect"><div class="st">This week<a href="#calendar">Calendar</a></div><div class="rows">${wk.map(occRow).join("")}</div></section>`:""}
-  ${ann?`<section class="sect"><div class="st">Latest<a href="#news">All news</a></div>${annCard(ann)}</section>`:""}`}
+  ${ann?`<section class="sect"><div class="st">Latest<a href="#news">All news</a></div>${annCard(ann)}</section>`:""}
+  ${wk.length?`<section class="sect"><div class="st">This week<a href="#calendar">Calendar</a></div><div class="rows">${wk.map(occRow).join("")}</div></section>`:""}`}
 V.calendar=()=>{
   let body="";
   if(S.calMode==="week"){
