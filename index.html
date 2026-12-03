@@ -17,7 +17,7 @@
 <body>
 <script>
 /* Trial: always show the newest version. GitHub lets phones keep a page for 10 minutes, so check for a newer one and refresh. */
-(function(){var V="20261203113835";window.NL_TRIAL_VER=V;
+(function(){var V="20261203125501";window.NL_TRIAL_VER=V;
   function check(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
     if(!t||t===V)return;var k="nl.updatedTo";try{if(sessionStorage.getItem(k)===t)return;sessionStorage.setItem(k,t);sessionStorage.setItem("nl.splash","1")}catch(e){}
     fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}
@@ -446,6 +446,12 @@ input.af-new,textarea.af-new{box-shadow:0 0 0 2px #E7C27D;background-color:rgba(
 .ev-next{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:20px;background:var(--surface);border:1px solid var(--line);cursor:pointer;margin-bottom:6px}
 .ev-next .ev-k{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 .ev-next h3{margin:0;font-size:25px;line-height:1.15;font-weight:800;color:var(--ink)}.ev-next p{margin:0;font-size:14.5px;color:var(--muted)}
+/* Next up: the event's flyer, faded right back behind the card */
+.ev-next{position:relative;overflow:hidden;isolation:isolate}
+.ev-next.has-fly{min-height:190px}
+.ev-next .ev-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42;z-index:-2;pointer-events:none}
+.ev-next.has-fly::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 40%,transparent),color-mix(in srgb,var(--surface) 90%,transparent) 80%)}
+.ev-next.has-fly .ev-foot{margin-top:auto}
 .ev-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
 .ev-go{flex:none;height:42px;padding:0 18px;border-radius:999px;border:0;background:var(--accent);color:var(--bg);font:800 15px var(--body,inherit);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .ev-go.on{background:#2FA866;color:#fff}.ev-go svg{width:16px;height:16px}
@@ -2195,7 +2201,7 @@ V.events=()=>{
   const whenTxt=e=>`${DAYS[pd(e.date).getDay()]} ${pd(e.date).getDate()} ${MON[pd(e.date).getMonth()]}${e.time?" · "+esc(tr(e.time,e.end)):""}${e.where?" · "+esc(e.where):""}`;
   const soon=e=>{const n=Math.round((pd(e.date)-pd(t))/864e5);return n<=0?"Today":n===1?"Tomorrow":n<14?"In "+n+" days":DAYL[pd(e.date).getDay()]};
   const who=ids=>ids.length?`<div class="people ev-who" data-uids="${ids.join(",")}"><span class="faces"></span><span><span class="names">${ids.length}</span> going</span></div>`:"";
-  const next=e=>{const g=going(e.id),ids=goingIds(e.id);return `<article class="ev-next" data-act="detail" data-k="e:${esc(e.id)}" data-d="${e.date}"><span class="ev-k">Next up · ${soon(e)}${e.tbc?" · date TBC":""}</span>
+  const next=e=>{const g=going(e.id),ids=goingIds(e.id),fl=(e.files||[]).find(f=>f&&f.url&&isImg(f)&&!f.missing);return `<article class="ev-next${fl?" has-fly":""}" data-act="detail" data-k="e:${esc(e.id)}" data-d="${e.date}">${fl?`<img class="ev-bg" src="${esc(fl.thumb||fl.url)}" alt="" decoding="async">`:""}<span class="ev-k">Next up · ${soon(e)}${e.tbc?" · date TBC":""}</span>
     <h3>${esc(e.title)}</h3><p>${whenTxt(e)}</p><div class="ev-foot">${who(ids)||'<span></span>'}<button class="ev-go ${g?"on":""}" data-act="rsvp" data-id="${esc(e.id)}">${g?ic("check",3)+" You're going":"I'm going"}</button></div></article>`};
   const row=e=>{const d=pd(e.date),g=going(e.id),ids=goingIds(e.id);return `<div class="ev-r" data-act="detail" data-k="e:${esc(e.id)}" data-d="${e.date}"><span class="mg-lead mg-date"><small>${MON[d.getMonth()].slice(0,3).toUpperCase()}</small><b>${d.getDate()}</b></span>
     <span class="ev-t"><b>${esc(e.title)}</b><span>${whenTxt(e)}${e.tbc?" · TBC":""}</span>${who(ids)}</span>
